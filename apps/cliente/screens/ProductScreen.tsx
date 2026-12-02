@@ -32,7 +32,7 @@ export function ProductScreen({ id }: { id: string }) {
   };
 
   const topBar = (
-    <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-4 pt-[59px]">
+    <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-4 pt-[var(--top-inset)]">
       <IconButton label="Voltar" tone="onImage" onClick={back}>
         <ChevronLeft className="size-6" aria-hidden />
       </IconButton>
@@ -158,7 +158,7 @@ export function ProductScreen({ id }: { id: string }) {
       </div>
 
       {/* Barra de compra fixa */}
-      <div className="absolute inset-x-0 bottom-0 z-20 border-t border-border-divider bg-surface-base/95 px-4 pb-[34px] pt-3 shadow-3 backdrop-blur-md">
+      <div className="absolute inset-x-0 bottom-0 z-20 border-t border-border-divider bg-surface-base/95 px-4 pb-[var(--bottom-inset)] pt-3 shadow-3 backdrop-blur-md">
         {inCart > 0 && <p className="mb-2 text-caption text-text-secondary">Você já tem {inCart} no carrinho.</p>}
         <div className="flex items-center gap-3">
           <QuantityStepper value={qty} onChange={setQty} min={1} itemName={p.name} />

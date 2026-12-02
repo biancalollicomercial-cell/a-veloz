@@ -66,7 +66,7 @@ export function CartScreen() {
 
   if (!ids.length)
     return (
-      <div className="flex h-full flex-col bg-surface-base pt-[59px]">
+      <div className="flex h-full flex-col bg-surface-base pt-[var(--top-inset)]">
         <h1 className="px-4 pt-2 font-display-italic text-[34px] font-extrabold leading-10">Carrinho</h1>
         <div className="flex flex-1 items-center">
           <EmptyState
@@ -88,8 +88,8 @@ export function CartScreen() {
 
   return (
     <div className="relative flex h-full flex-col bg-surface-base">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[54px] bg-surface-base/90 backdrop-blur-md" />
-      <div className="no-scrollbar flex-1 overflow-y-auto overscroll-contain pb-[190px] pt-[59px]">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[var(--safe-top)] bg-surface-base/90 backdrop-blur-md" />
+      <div className="no-scrollbar flex-1 overflow-y-auto overscroll-contain pb-[190px] pt-[var(--top-inset)]">
         <div className="flex items-baseline justify-between px-4 pt-2">
           <h1 className="font-display-italic text-[34px] font-extrabold leading-10">Carrinho</h1>
           <span className="text-[15px] text-text-secondary" aria-live="polite">{plural(t.count, "item", "itens")}</span>
@@ -272,7 +272,7 @@ export function CartScreen() {
       </div>
 
       {/* Barra de fechamento */}
-      <div className="absolute inset-x-0 bottom-[81px] z-20 border-t border-border-divider bg-surface-base/95 px-4 py-3 shadow-3 backdrop-blur-md">
+      <div className="absolute inset-x-0 bottom-[calc(59px+var(--tab-bottom))] z-20 border-t border-border-divider bg-surface-base/95 px-4 py-3 shadow-3 backdrop-blur-md">
         <div className="flex items-center gap-4">
           <div className="flex flex-col">
             <span className="text-caption text-text-secondary">Total{state.offline ? " estimado" : ""}</span>

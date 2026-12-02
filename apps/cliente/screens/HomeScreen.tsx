@@ -75,7 +75,7 @@ export function HomeScreen() {
   return (
     <div className="flex h-full flex-col bg-surface-base">
       {/* Cabeçalho de marca: logo some ao rolar, a busca fica. */}
-      <header className="relative z-20 bg-brand-red px-4 pb-4 pt-[59px]">
+      <header className="relative z-20 bg-brand-red px-4 pb-4 pt-[var(--top-inset)]">
         <motion.div
           initial={false}
           animate={{ height: collapsed ? 0 : 56, opacity: collapsed ? 0 : 1 }}

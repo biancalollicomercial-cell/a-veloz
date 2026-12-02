@@ -8,7 +8,7 @@ export type TabItem = { id: string; label: string; icon: LucideIcon; badge?: num
 /** Barra de abas do app: só lugares, nunca ações. Ativa com cor, peso e fundo no ícone. */
 export function TabBar({ items, active, onSelect }: { items: TabItem[]; active: string; onSelect: (id: string) => void }) {
   return (
-    <nav aria-label="Navegação principal" className="border-t border-border-divider bg-surface-base/95 pb-[22px] backdrop-blur-md">
+    <nav aria-label="Navegação principal" className="border-t border-border-divider bg-surface-base/95 pb-[var(--tab-bottom,22px)] backdrop-blur-md">
       <ul className="flex">
         {items.map(({ id, label, icon: Icon, badge }) => {
           const on = id === active;

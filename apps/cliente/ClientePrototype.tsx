@@ -1,7 +1,7 @@
 "use client";
 import { AnimatePresence, MotionConfig, motion, useDragControls } from "framer-motion";
 import { BatteryFull, House, LayoutGrid, Receipt, ShoppingCart, Signal, UserRound, Wifi } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { EmptyState, TabBar, ToastProvider, cn, ease, type MascotPose } from "@ds/components";
 import { products } from "./data";
 import { CartScreen } from "./screens/CartScreen";
@@ -32,7 +32,7 @@ function StatusBar({ tone }: { tone: "light" | "dark" }) {
 
 function LaterTab({ title, pose }: { title: string; pose: MascotPose }) {
   return (
-    <div className="flex h-full flex-col bg-surface-base pt-[59px]">
+    <div className="flex h-full flex-col bg-surface-base pt-[var(--top-inset)]">
       <h1 className="px-4 pt-2 font-display-italic text-[34px] font-extrabold leading-10">{title}</h1>
       <div className="flex flex-1 items-center pb-24">
         <EmptyState pose={pose} title="Esta tela vem na próxima etapa.">
@@ -69,7 +69,7 @@ function ProductLayer({ id, isTop, onBack }: { id: string; isTop: boolean; onBac
 }
 
 /** O app em si, do tamanho de um iPhone 15. */
-function App() {
+function App({ device }: { device: boolean }) {
   const { state, dispatch } = useCliente();
   const t = totals(state.cart, state.coupon);
   const top = state.stack[state.stack.length - 1];
@@ -92,8 +92,21 @@ function App() {
 
   return (
     <ToastProvider bottomOffset={toastOffset}>
-      <div className="relative h-full overflow-hidden bg-surface-base">
-        <StatusBar tone={statusTone} />
+      <div
+        className="relative h-full overflow-hidden bg-surface-base"
+        style={
+          (device
+            ? { "--top-inset": "59px", "--safe-top": "54px", "--bottom-inset": "34px", "--tab-bottom": "22px" }
+            : {
+                "--top-inset": "calc(env(safe-area-inset-top, 0px) + 16px)",
+                "--safe-top": "env(safe-area-inset-top, 0px)",
+                "--bottom-inset": "max(env(safe-area-inset-bottom, 0px), 16px)",
+                "--tab-bottom": "max(env(safe-area-inset-bottom, 0px), 8px)",
+              }) as CSSProperties
+        }
+      >
+        {/* Barra de status e indicador de início só existem na moldura; no celular real, o próprio aparelho desenha os dele. */}
+        {device && <StatusBar tone={statusTone} />}
         {/* Abas: a de baixo recua um pouco quando um produto abre por cima (como no iOS). */}
         <motion.div
           className="absolute inset-0"
@@ -123,7 +136,7 @@ function App() {
             <ProductLayer key={`${id}-${i}`} id={id} isTop={i === state.stack.length - 1} onBack={() => dispatch({ type: "back" })} />
           ))}
         </AnimatePresence>
-        <div aria-hidden className="pointer-events-none absolute bottom-2 left-1/2 z-50 h-[5px] w-[134px] -translate-x-1/2 rounded-pill bg-brand-graphite" />
+        {device && <div aria-hidden className="pointer-events-none absolute bottom-2 left-1/2 z-50 h-[5px] w-[134px] -translate-x-1/2 rounded-pill bg-brand-graphite" />}
       </div>
     </ToastProvider>
   );
@@ -154,7 +167,7 @@ function Presenter() {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h2 className="text-[13px] font-bold uppercase tracking-[0.06em] text-text-secondary">Telas desta etapa</h2>
+        <h2 className="text-[17px] font-extrabold text-text-primary">Telas desta etapa</h2>
         <div className="mt-2 flex flex-col gap-1">
           <Opt on={screen === "home"} onClick={() => go("home")}>1. Home</Opt>
           <Opt on={screen === "produto"} onClick={() => go("produto")}>2. Detalhe do produto</Opt>
@@ -163,7 +176,7 @@ function Presenter() {
       </div>
 
       <div>
-        <h2 className="text-[13px] font-bold uppercase tracking-[0.06em] text-text-secondary">Estados da tela</h2>
+        <h2 className="text-[17px] font-extrabold text-text-primary">Estados da tela</h2>
         <div className="mt-2 flex flex-col gap-1">
           {screen === "home" && (
             <>
@@ -224,7 +237,7 @@ export function ClientePrototype() {
             </aside>
             <div className="relative shrink-0 rounded-[64px] bg-brand-graphite p-[11px] shadow-[0_40px_80px_-20px_rgba(23,19,19,0.45)]">
               <div className="relative isolate h-[852px] w-[393px] overflow-hidden rounded-[53px] [clip-path:inset(0_round_53px)]">
-                <App />
+                <App device />
                 <div aria-hidden className="pointer-events-none absolute left-1/2 top-[11px] z-[60] h-[37px] w-[126px] -translate-x-1/2 rounded-pill bg-black" />
               </div>
             </div>
@@ -234,7 +247,7 @@ export function ClientePrototype() {
           </div>
         ) : (
           <div className="h-dvh w-full">
-            <App />
+            <App device={false} />
           </div>
         )}
       </ClienteProvider>
