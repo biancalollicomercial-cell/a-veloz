@@ -34,3 +34,8 @@ As imagens de cada tela e de cada estado ficam em `docs/telas/`:
 
 - `visao-geral.png`: o app dentro do iPhone com o painel de estados
 - `home.png`, `detalhe-do-produto.png`, `carrinho.png`: todos os estados de cada tela
+
+## Ver o protótipo pelo navegador
+
+Publicado no Netlify (site estático, dados fictícios, fora dos buscadores):
+https://aveloz-prototipo-app-cliente.netlify.app/cliente/
