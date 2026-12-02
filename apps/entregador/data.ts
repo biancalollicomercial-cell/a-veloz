@@ -141,7 +141,7 @@ export const fines: Fine[] = [
 /* Histórico */
 export type Done = { id: string; order: string; customer: string; district: string; time: string; day: string; ok: boolean; note?: string };
 export const history: Done[] = [
-  { id: "h1", order: "4827", customer: "Ana B.", district: "Vila Aurora", time: "10:52", day: "Hoje", ok: true },
+  { id: "h1", order: "4817", customer: "Ana B.", district: "Vila Aurora", time: "10:52", day: "Hoje", ok: true },
   { id: "h2", order: "4824", customer: "Luís F.", district: "Vila Aurora", time: "10:31", day: "Hoje", ok: true },
   { id: "h3", order: "4819", customer: "Teresa M.", district: "Jardim das Flores", time: "10:14", day: "Hoje", ok: false, note: "Cliente ausente · voltou para a loja" },
   { id: "h4", order: "4806", customer: "Rogério S.", district: "Parque das Mangueiras", time: "18:40", day: "Ontem", ok: true },

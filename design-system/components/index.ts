@@ -22,3 +22,5 @@ export * from "./Form";
 export * from "./Motion";
 export * from "./RouteMap";
 export * from "./Device";
+export * from "./Desk";
+export * from "./Charts";

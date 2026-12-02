@@ -2,14 +2,14 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { CircleCheck } from "lucide-react";
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
-import { ease } from "./utils";
+import { cn, ease } from "./utils";
 
 type Toast = { id: number; message: string; actionLabel?: string; onAction?: () => void; duration?: number };
 const Ctx = createContext<(t: Omit<Toast, "id">) => void>(() => {});
 export const useToast = () => useContext(Ctx);
 
 /** Aviso curto que confirma o que mudou. Fica acima da barra de abas, com ação opcional ("Desfazer", "Ver carrinho"). */
-export function ToastProvider({ children, bottomOffset = 96 }: { children: ReactNode; bottomOffset?: number }) {
+export function ToastProvider({ children, bottomOffset = 96, className }: { children: ReactNode; bottomOffset?: number; className?: string }) {
   const [toast, setToast] = useState<Toast | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const show = useCallback((t: Omit<Toast, "id">) => {
@@ -21,7 +21,7 @@ export function ToastProvider({ children, bottomOffset = 96 }: { children: React
   return (
     <Ctx.Provider value={show}>
       {children}
-      <div className="pointer-events-none absolute inset-x-4 z-[75]" style={{ bottom: bottomOffset }} aria-live="polite">
+      <div className={cn("pointer-events-none absolute inset-x-4 z-[75]", className)} style={{ bottom: bottomOffset }} aria-live="polite">
         <AnimatePresence>
           {toast && (
             <motion.div

@@ -17,7 +17,8 @@
     "paths": {
       "@ds/*": ["./design-system/*"],
       "@cliente/*": ["./apps/cliente/*"],
-      "@entregador/*": ["./apps/entregador/*"]
+      "@entregador/*": ["./apps/entregador/*"],
+      "@admin/*": ["./apps/admin/*"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],

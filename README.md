@@ -21,6 +21,7 @@ No computador o app aparece dentro de um iPhone, com um painel ao lado para pula
 | `design-system/components/` | Componentes do Design System (botões, preço, card de produto, contador, campos, avisos, barra de abas...). |
 | `apps/cliente/` | App do cliente: dados de mentira, estado e as 16 telas do inventário, com folhas e diálogo. |
 | `apps/entregador/` | App do entregador: as 13 telas do inventário, da oferta de rota até a entrega confirmada com código. |
+| `apps/admin/` | Painel administrativo: as 16 páginas, o menu por perfil e o painel do protótipo para trocar perfil e estado. |
 | `assets/` | Logo, mascote e fotos do manual oficial da marca. |
 | `docs/` | Auditoria da fase 1, inventário de telas e o brief do app do cliente. |
 | `PRODUCT.md` | Contexto de produto usado nas decisões de design. |
@@ -29,7 +30,7 @@ No computador o app aparece dentro de um iPhone, com um painel ao lado para pula
 
 Home, Detalhe do produto e Carrinho foram aprovadas. As outras 13 telas, o onboarding, a tela de criar conta, as animações e o mapa da rota estão prontos e em validação.
 
-O app do entregador está pronto e em validação. Site e painel vêm depois.
+O app do entregador e o painel administrativo estão prontos e em validação. O site vem depois.
 
 ### App do entregador: o que dá para testar
 
@@ -47,11 +48,29 @@ Entre com qualquer e-mail válido e o código 123456. O dia começa no meio da r
 - O texto final sobre privacidade da localização.
 - Prazo para contestar multa e prazo de resposta da loja (no protótipo aparece só "Dá para contestar até sex, 04/12" como exemplo).
 
+### Painel administrativo: o que dá para testar
+
+O painel abre como Paula, da gerência, às 12:10 de uma quarta. Os pedidos são os mesmos dos dois apps: a Marina com o 4827 e o 4829, o Rafael na rota R-218.
+
+- Dashboard com o agora da loja, faturamento por dia, mais vendidos, alertas de estoque e pedidos recentes. Todo gráfico tem "Ver tabela".
+- Pedidos: avançar status, abrir o detalhe e cancelar com motivo obrigatório.
+- Separação: fila pelo prazo, checklist por corredor e item em falta com troca sugerida ao cliente.
+- Despacho: mapa ao vivo, atribuir rota a quem está livre e decidir ocorrências.
+- Tudo o que muda entra na Auditoria, com quem fez e quando. Analytics baixa uma planilha de verdade com os dados fictícios.
+- O botão "Protótipo", no canto de baixo, troca o perfil (Equipe, Gerência, Administrador, sem login) e mostra os estados vazio, carregando e estoque baixo.
+
+### Pontos para validar no painel
+
+- Quem vê o quê em cada perfil. No protótipo, Notificações e Auditoria são só do administrador, e a equipe não abre catálogo, planos, fidelidade, entregadores, entregas nem analytics.
+- Valores de exemplo: planos mensais, regras de pontos, recompensas, tarifas por parada e por km, metas com bônus.
+- Se o cliente responde a troca de item pelo app e o que acontece quando ele não responde. No protótipo, sem resposta o item sai do pedido.
+
 ## Ver as telas sem instalar nada
 
 As imagens de cada tela e de cada estado ficam em `docs/telas/`:
 
 - `visao-geral.png`: todas as telas lado a lado
+- `admin/`: as 16 páginas do painel, uma imagem por página com os estados, mais `admin/visao-geral.png`
 - `entregador/`: as 13 telas do app do entregador, uma imagem por tela com todos os estados, e `entregador/visao-geral.png`
 - uma imagem por tela com todos os estados: `splash`, `onboarding`, `home`, `categorias`, `busca`, `filtros-da-busca`, `detalhe-do-produto`, `carrinho`, `finalizar-compra`, `pedido-confirmado-pix`, `meus-pedidos`, `acompanhar-pedido`, `perfil`, `favoritos`, `entrar`, `criar-conta`, `adicionar-contato`, `sair-da-conta`
 
@@ -60,3 +79,4 @@ As imagens de cada tela e de cada estado ficam em `docs/telas/`:
 Publicado no Netlify (site estático, dados fictícios, fora dos buscadores):
 https://aveloz-prototipo-app-cliente.netlify.app/cliente/
 https://aveloz-prototipo-app-cliente.netlify.app/entregador/
+https://aveloz-prototipo-app-cliente.netlify.app/admin/

@@ -6,7 +6,7 @@ const products = [
   { href: "/cliente", name: "App do cliente", detail: "16 telas, onboarding e criar conta", status: "Em validação", ready: true },
   { href: "/entregador", name: "App do entregador", detail: "13 telas, da oferta de rota à entrega com código", status: "Em validação", ready: true },
   { href: null, name: "Site", detail: "16 telas, desktop e celular", status: "Próxima etapa", ready: false },
-  { href: null, name: "Painel administrativo", detail: "16 telas", status: "Próxima etapa", ready: false },
+  { href: "/admin", name: "Painel administrativo", detail: "16 páginas, do dashboard à auditoria", status: "Em validação", ready: true },
 ];
 
 export default function Home() {
