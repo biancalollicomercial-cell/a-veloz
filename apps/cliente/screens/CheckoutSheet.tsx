@@ -110,7 +110,7 @@ export function CheckoutSheet() {
           pose="apresentando"
           title="Entre para finalizar."
           action={
-            <Button block size="lg" onClick={() => { dispatch({ type: "afterLogin", sheet: "checkout" }); dispatch({ type: "sheet", sheet: "entrar" }); }}>
+            <Button block size="lg" onClick={() => { dispatch({ type: "afterLogin", sheet: "checkout" }); dispatch({ type: "openAuth", mode: "entrar" }); }}>
               Entrar
             </Button>
           }

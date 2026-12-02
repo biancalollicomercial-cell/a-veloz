@@ -26,14 +26,14 @@ No computador o app aparece dentro de um iPhone, com um painel ao lado para pula
 
 ## Validação
 
-Home, Detalhe do produto e Carrinho foram aprovadas. As outras 13 telas do app do cliente estão prontas e em validação. App do entregador, site e painel vêm depois do aceite.
+Home, Detalhe do produto e Carrinho foram aprovadas. As outras 13 telas, o onboarding, a tela de criar conta, as animações e o mapa da rota estão prontos e em validação. App do entregador, site e painel vêm depois do aceite.
 
 ## Ver as telas sem instalar nada
 
 As imagens de cada tela e de cada estado ficam em `docs/telas/`:
 
-- `visao-geral.png`: as 16 telas lado a lado
-- uma imagem por tela com todos os estados: `splash`, `home`, `categorias`, `busca`, `filtros-da-busca`, `detalhe-do-produto`, `carrinho`, `finalizar-compra`, `pedido-confirmado-pix`, `meus-pedidos`, `acompanhar-pedido`, `perfil`, `favoritos`, `entrar`, `adicionar-contato`, `sair-da-conta`
+- `visao-geral.png`: todas as telas lado a lado
+- uma imagem por tela com todos os estados: `splash`, `onboarding`, `home`, `categorias`, `busca`, `filtros-da-busca`, `detalhe-do-produto`, `carrinho`, `finalizar-compra`, `pedido-confirmado-pix`, `meus-pedidos`, `acompanhar-pedido`, `perfil`, `favoritos`, `entrar`, `criar-conta`, `adicionar-contato`, `sair-da-conta`
 
 ## Ver o protótipo pelo navegador
 

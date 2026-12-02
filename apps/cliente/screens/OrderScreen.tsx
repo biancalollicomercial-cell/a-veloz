@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRight, MessageCircle, Send, Store, Timer } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
-  Banner, Button, NavBar, OrderSteps, ProductImage, SectionTitle, Sheet, StatusBadge, cn, ease, formatBRL, useToast,
+  Banner, Button, NavBar, RouteMap, OrderSteps, SpeedStripes, ProductImage, SectionTitle, Sheet, StatusBadge, cn, ease, formatBRL, useToast,
 } from "@ds/components";
 import { orderTotals, productById, store, type Order } from "../data";
 import { useCliente } from "../store";
@@ -125,12 +125,35 @@ function OrderView({ order }: { order: Order }) {
         {/* Situação */}
         <section className="pt-3" aria-label="Situação do pedido">
           <StatusBadge status={order.status} />
-          <h1 className="mt-3 font-display-italic text-[28px] font-black leading-8">{order.when}</h1>
+          <motion.h1 initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4, ease }} className="mt-3 flex items-center gap-2 font-display-italic text-[28px] font-black leading-8">
+            {order.when}
+            {order.status !== "cancelado" && <SpeedStripes size={26} animate />}
+          </motion.h1>
           <p className="mt-1 text-[15px] text-text-secondary">
             {order.date} · {order.mode === "retirada" ? `Retirada em ${store.name}` : "Entrega em Rua das Acácias, 120"}
           </p>
         </section>
 
+        {order.mode === "entrega" && !["cancelado", "aguardando"].includes(order.status) && (
+          <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease, delay: 0.1 }} className="mt-4" aria-label="Rota da entrega">
+            <RouteMap
+              progress={{ pago: 0, preparando: 0, saiu: 0.38, entregue: 1, pronto: 1, aguardando: 0, cancelado: 0 }[order.status]}
+              live={order.status === "saiu"}
+              eta={order.status === "saiu" ? "Chega em 8 min" : order.status === "entregue" ? "Entregue" : "Separando na loja"}
+              label={order.status === "entregue" ? "Mapa: pedido entregue em casa" : order.status === "saiu" ? "Mapa: entregador a caminho da sua casa, cerca de 8 minutos" : "Mapa: pedido sendo separado na loja"}
+            />
+            {order.status === "saiu" && (
+              <div className="mt-3 flex items-center gap-3 rounded-md p-3 ring-[1.5px] ring-inset ring-border-divider">
+                <span aria-hidden className="flex size-11 items-center justify-center rounded-pill bg-brand-yellow font-display-italic text-[17px] font-black">RS</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15px] font-extrabold">Rafael está a caminho</p>
+                  <p className="text-caption text-text-secondary">Moto vermelha · placa ABC1D23</p>
+                </div>
+                <Button size="sm" variant="secondary" onClick={() => toast({ message: "Ligação de mentira: no protótipo ninguém atende.", duration: 2400 })}>Ligar</Button>
+              </div>
+            )}
+          </motion.section>
+        )}
         {order.status === "aguardando" && (
           <Banner tone="warning" title="Falta pagar o Pix." className="mt-4" action={<Button size="sm" onClick={payPix}>Pagar com Pix</Button>}>
             A separação começa assim que o banco confirmar.
@@ -140,7 +163,7 @@ function OrderView({ order }: { order: Order }) {
         {order.status === "pronto" && (
           <section className="mt-4 rounded-lg bg-surface-brand p-5 text-center" aria-labelledby="codigo">
             <p id="codigo" className="text-[15px] font-bold">Mostre no balcão de retirada</p>
-            <p className="mt-1 font-display-italic text-[44px] font-black leading-[48px] tracking-wide text-brand-wine">AV-{order.id}</p>
+            <motion.p initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 300, damping: 14, delay: 0.15 }} className="mt-1 font-display-italic text-[44px] font-black leading-[48px] tracking-wide text-brand-wine">AV-{order.id}</motion.p>
             <p className="mt-2 flex items-center justify-center gap-1.5 text-[15px]"><Store className="size-4" aria-hidden />{store.street}</p>
             <p className="text-caption text-text-secondary">{store.hours}</p>
           </section>

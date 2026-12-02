@@ -2,7 +2,7 @@
 import { motion } from "framer-motion";
 import { Copy, RefreshCw } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Banner, Button, Mascot, Sheet, SpeedStripes, StatusBadge, ease, formatBRL, useToast } from "@ds/components";
+import { Banner, Button, Float, Mascot, Sheet, SpeedBurst, SpeedStripes, StatusBadge, ease, formatBRL, useToast } from "@ds/components";
 import { orderTotals } from "../data";
 import { useCliente } from "../store";
 
@@ -108,7 +108,12 @@ export function ConfirmationSheet() {
 
       {paid ? (
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease }} className="flex flex-col items-center pt-6 text-center">
-          <Mascot pose="guepardo-de-bone-vermelho-fazendo-joinha" size={176} />
+          <motion.div className="relative" initial={{ scale: 0.3, rotate: -15 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 260, damping: 12 }}>
+            <Float amount={5}>
+              <Mascot pose="guepardo-de-bone-vermelho-fazendo-joinha" size={176} />
+            </Float>
+            <SpeedBurst trigger={order.id} onMount radius={120} count={14} />
+          </motion.div>
           <SpeedStripes size={40} animate className="mt-2" />
           <h3 className="mt-3 font-display-italic text-[28px] font-black leading-8">{isPix ? "Pagamento confirmado!" : "Pedido feito!"}</h3>
           <p className="mt-2 max-w-[30ch] text-body text-text-secondary">

@@ -1,6 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
-import { Check, CircleCheck, CircleX, Clock, ShoppingBasket, Store, Truck, type LucideIcon } from "lucide-react";
+import { Check, CircleCheck, CircleX, Clock, House, ShoppingBasket, Store, Truck, type LucideIcon } from "lucide-react";
 import { cn } from "./utils";
 
 export type OrderStatus = "aguardando" | "pago" | "preparando" | "saiu" | "pronto" | "entregue" | "cancelado";
@@ -93,3 +93,51 @@ export function OrderSteps({ steps, current, orientation = "horizontal" }: { ste
   );
 }
 
+
+/**
+ * Pista da entrega: loja à esquerda, casa à direita e o caminhão no ponto atual,
+ * com os riscos amarelos atrás dele. `progress` vai de 0 a 1.
+ */
+export function DeliveryTrack({ progress, label }: { progress: number; label: string }) {
+  const moving = progress > 0 && progress < 1;
+  return (
+    <div className="relative overflow-hidden rounded-lg bg-surface-brand px-4 pb-4 pt-3" role="img" aria-label={label}>
+      <div className="relative mt-6 h-10">
+        <span aria-hidden className="absolute inset-x-6 top-1/2 h-[3px] -translate-y-1/2 rounded-pill bg-[repeating-linear-gradient(90deg,var(--color-border-field)_0_8px,transparent_8px_14px)]" />
+        <motion.span
+          aria-hidden
+          className="absolute left-6 top-1/2 h-[4px] -translate-y-1/2 rounded-pill bg-brand-wine"
+          initial={{ width: 0 }}
+          animate={{ width: `calc((100% - 48px) * ${progress})` }}
+          transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+        />
+        <span className="absolute left-0 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-pill bg-brand-wine text-white">
+          <Store className="size-[18px]" aria-hidden />
+        </span>
+        <span className={cn("absolute right-0 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-pill", progress >= 1 ? "bg-status-success text-white" : "bg-surface-base text-brand-wine ring-2 ring-inset ring-brand-wine")}>
+          <House className="size-[18px]" aria-hidden />
+        </span>
+        <motion.div
+          aria-hidden
+          className="absolute top-1/2 -translate-x-1/2 -translate-y-[85%]"
+          initial={{ left: "24px" }}
+          animate={{ left: `calc(24px + (100% - 48px) * ${progress})` }}
+          transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <motion.div className="relative flex items-center" animate={moving ? { y: [0, -2.5, 0] } : undefined} transition={{ duration: 0.45, repeat: Infinity }}>
+            {moving && (
+              <span className="absolute right-full mr-1 flex flex-col gap-[3px]">
+                {[16, 11, 7].map((w, i) => (
+                  <motion.span key={i} className="ml-auto h-[3px] rounded-pill bg-brand-yellow" style={{ width: w }} animate={{ opacity: [1, 0.3, 1], x: [0, -4, 0] }} transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.1 }} />
+                ))}
+              </span>
+            )}
+            <span className="flex size-10 items-center justify-center rounded-pill bg-brand-red text-white shadow-2">
+              <Truck className="size-5" aria-hidden />
+            </span>
+          </motion.div>
+        </motion.div>
+      </div>
+    </div>
+  );
+}

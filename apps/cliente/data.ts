@@ -120,6 +120,11 @@ export type Order = {
 
 export const demoOrders: Order[] = [
   {
+    id: "4829", date: "Hoje, 11:05", mode: "entrega", status: "saiu", payment: "pix", fee: 0, when: "Chega em 8 min",
+    items: [{ id: "guarana", qty: 2 }, { id: "pao", qty: 1 }, { id: "maca", qty: 1 }, { id: "ovos", qty: 1 }],
+    times: ["11:06", "11:12", "11:31"], chat: "encerrado",
+  },
+  {
     id: "4827", date: "Hoje, 10:42", mode: "entrega", status: "preparando", payment: "pix", fee: 0, when: "Chega até 11:40",
     items: [{ id: "arroz", qty: 1 }, { id: "cafe", qty: 1 }, { id: "leite", qty: 2 }, { id: "banana", qty: 1 }, { id: "ovos", qty: 1 }, { id: "patinho", qty: 2 }, { id: "frango", qty: 1 }],
     times: ["10:43", "10:51"],

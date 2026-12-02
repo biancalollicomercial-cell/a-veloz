@@ -3,8 +3,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, ChevronRight, MapPin, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Button, Chip, EmptyState, Logo, Mascot, ProductCard, SearchField, Skeleton, SpeedStripes, cn, ease, plural, useToast,
+  Button, Chip, Countdown, EmptyState, Logo, ProductCard, PromoCarousel, SearchField, Skeleton, SpeedStripes, StripeField, cn, ease, plural, stagger, useToast,
 } from "@ds/components";
+import { PromoTicker, usePromoSlides } from "./promos";
 import { address, categories, normalize, offers, products, type Product } from "../data";
 import { useCliente, type PriceRange } from "../store";
 
@@ -33,6 +34,14 @@ export function HomeScreen() {
   const scroller = useRef<HTMLDivElement>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [loadingSuggest, setLoadingSuggest] = useState(false);
+  const rail = useRef<HTMLDivElement>(null);
+  const promoSlides = usePromoSlides(
+    () => document.getElementById("ofertas")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    (id) => {
+      set({ category: id });
+      scroller.current?.scrollTo({ top: 0, behavior: "smooth" });
+    },
+  );
 
   const set = (patch: Partial<typeof home>) => dispatch({ type: "home", patch });
   const open = (id: string) => dispatch({ type: "open", id });
@@ -76,11 +85,12 @@ export function HomeScreen() {
     <div className="flex h-full flex-col bg-surface-base">
       {/* Cabeçalho de marca: logo some ao rolar, a busca fica. */}
       <header className="relative z-20 bg-brand-red px-4 pb-4 pt-[var(--top-inset)]">
+        <StripeField />
         <motion.div
           initial={false}
           animate={{ height: collapsed ? 0 : 56, opacity: collapsed ? 0 : 1 }}
           transition={{ duration: 0.22, ease }}
-          className="flex items-center justify-between gap-3 overflow-hidden"
+          className="relative flex items-center justify-between gap-3 overflow-hidden"
         >
           <Logo variant="branca" width={128} />
           <button type="button" className="flex min-h-11 min-w-0 items-center gap-1.5 rounded-sm text-right text-text-on-brand active:bg-brand-wine" onClick={() => toast({ message: "Cadastrar outros endereços entra numa próxima rodada.", duration: 2600 })}>
@@ -92,7 +102,7 @@ export function HomeScreen() {
             <ChevronDown className="size-4 shrink-0" aria-hidden />
           </button>
         </motion.div>
-        <div className={cn("transition-[margin] duration-200", collapsed ? "mt-0" : "mt-2")}>
+        <div className={cn("relative transition-[margin] duration-200", collapsed ? "mt-0" : "mt-2")}>
           <SearchField
             placeholder="Buscar arroz, café, frutas…"
             value={home.query}
@@ -154,6 +164,8 @@ export function HomeScreen() {
         </AnimatePresence>
       </header>
 
+      <PromoTicker />
+
       {showSuggest && <button type="button" aria-label="Fechar sugestões" className="absolute inset-0 z-10 bg-brand-graphite/20" onClick={() => set({ suggesting: false })} />}
 
       <div
@@ -171,29 +183,26 @@ export function HomeScreen() {
         <AnimatePresence initial={false}>
           {!filtering && (
             <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.24, ease }} className="overflow-hidden">
-              {/* Destaque de marca */}
-              <section aria-labelledby="destaque" className="relative mx-4 mt-4 overflow-hidden rounded-lg bg-surface-brand px-5 pb-5 pt-5">
-                <div className="relative z-10 max-w-[200px]">
-                  <h2 id="destaque" className="font-display-italic text-[26px] font-black leading-[28px] text-brand-wine">
-                    Compre online e receba em casa.
-                  </h2>
-                  <p className="mt-2 text-[15px] leading-5 text-text-secondary">No mesmo dia, ou retire na loja quando quiser.</p>
-                  <SpeedStripes size={34} className="mt-3" />
-                </div>
-                <Mascot pose="entrega" size={164} className="absolute -bottom-3 -right-3" />
-              </section>
+              {/* Promoções que passam sozinhas */}
+              <PromoCarousel slides={promoSlides} className="mx-4 mt-4" />
 
               {/* Ofertas da semana */}
               <section aria-labelledby="ofertas" className="mt-8">
-                <div className="flex items-end justify-between px-4">
-                  <h2 id="ofertas" className="text-subtitle">Ofertas da semana</h2>
-                  <span className="text-caption text-text-secondary">Até sábado, 20h</span>
+                <div className="px-4">
+                  <h2 id="ofertas" className="flex items-center gap-2 font-display-italic text-[24px] font-black leading-7">
+                    Ofertas da semana
+                    <SpeedStripes size={24} animate />
+                  </h2>
+                  <p className="mt-1.5 flex items-center gap-2 text-caption font-bold text-text-secondary">
+                    Terminam em
+                    <Countdown seconds={2 * 86400 + 14 * 3600 + 3 * 60 + 41} />
+                  </p>
                 </div>
-                <div className="no-scrollbar mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1">
-                  {offers.map((p) => (
-                    <div key={p.id} className="snap-start">
+                <div ref={rail} className="no-scrollbar mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1">
+                  {offers.map((p, i) => (
+                    <motion.div key={p.id} className="snap-start" initial={{ opacity: 0, x: 40 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.4, ease, delay: stagger(i, 0.07) }}>
                       <ProductCard layout="rail" product={p} quantity={cart[p.id] ?? 0} onAdd={() => add(p)} onQuantity={(q) => dispatch({ type: "qty", id: p.id, qty: q })} onOpen={() => open(p.id)} />
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
               </section>
@@ -218,8 +227,8 @@ export function HomeScreen() {
           {results.length ? (
             <motion.ul layout className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6">
               <AnimatePresence initial={false}>
-                {results.map((p) => (
-                  <motion.li key={p.id} layout initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.2, ease }}>
+                {results.map((p, i) => (
+                  <motion.li key={p.id} layout initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.36, ease, delay: stagger(i % 2, 0.08) }}>
                     <ProductCard product={p} quantity={cart[p.id] ?? 0} onAdd={() => add(p)} onQuantity={(q) => dispatch({ type: "qty", id: p.id, qty: q })} onOpen={() => open(p.id)} />
                   </motion.li>
                 ))}

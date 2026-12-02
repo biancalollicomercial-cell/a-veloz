@@ -126,7 +126,7 @@ components:
 
 ## Overview
 
-O supermercado do bairro que entrega rápido. A interface pega as peças do manual oficial (vermelho, vinho, creme, amarelo, o guepardo e os riscos que saem do "z" do logo) e as coloca a serviço de uma compra de mercado que precisa ser curta. Telas de uso ficam em fundo branco; a marca aparece forte no cabeçalho vermelho, nos blocos creme de destaque e nos preços em Exo 2 itálica. Cada peça usa um único recurso gráfico de apoio, e no app ele é sempre o trio de riscos amarelos.
+O supermercado do bairro que entrega rápido. A interface pega as peças do manual oficial (vermelho, vinho, creme, amarelo, o guepardo e os riscos que saem do "z" do logo) e as coloca a serviço de uma compra de mercado que precisa ser curta. Telas de uso ficam em fundo branco; a marca aparece forte no cabeçalho vermelho, nos blocos creme de destaque e nos preços em Exo 2 itálica. Desde a rodada de animações, a marca aparece forte também nos cabeçalhos vermelhos das abas, no carrossel de promoções, no onboarding e nas telas de entrar e criar conta. O guepardo e os riscos amarelos acompanham cada momento importante (abrir o app, adicionar ao carrinho, pagar, receber).
 
 Fonte única dos valores: `design-system/tokens/tokens.json`. O `npm run tokens` gera o CSS do Tailwind, e as mesmas variáveis existem no Figma (coleções Primitivos, Cor e Espaço e raio).
 
@@ -170,14 +170,18 @@ Raio 8 para controles pequenos e selos, 12 para botões, campos, cards e avisos,
 - **Foto do produto**: enquanto as fotos oficiais não chegam, creme com o ícone da categoria em terra. Nunca imagem genérica fingindo ser o produto.
 - **Mascote**: 18 poses oficiais, só em acolhimento e celebração (vazio, sucesso, boas-vindas).
 
-Movimento: 160 ms para toque, 220 ms para entrada, 320 ms para troca de tela, todos em `cubic-bezier(0.22, 1, 0.36, 1)`. Respeita "reduzir movimento".
+- **Carrossel de promoções**: passa sozinho a cada 4,5 s, arrasta com o dedo, para ao tocar ou focar e tem botão de pausa. Barra de progresso em cima de cada página.
+- **Faixa de avisos**: grafite, texto branco e riscos amarelos separando os avisos, correndo sem parar.
+- **Mapa da rota**: bairro ilustrado, loja e casa marcadas, caminho feito em vinho e o guepardo de moto andando. A moto é uma montagem provisória (pose oficial "entrega" sobre uma motinha desenhada) até existir a ilustração oficial.
+
+Movimento: 160 ms para toque, 220 ms para entrada, 320 ms para troca de tela, todos em `cubic-bezier(0.22, 1, 0.36, 1)`. Abas deslizam para o lado da aba escolhida; listas entram em sequência; o carrinho pula com uma rajada de riscos quando recebe um item; o guepardo balança devagar nas telas vazias e de comemoração. Com "reduzir movimento", tudo que é decorativo para e o carrossel não passa sozinho.
 
 ## Do's and Don'ts
 
 - Faça: mostrar o desconto e o total economizado no carrinho; frete e taxas antes do botão de finalizar.
 - Faça: rótulo sempre visível acima do campo; erro que diz como resolver.
 - Faça: estados de carregando, vazio, erro e sem conexão em toda tela.
-- Não faça: texto amarelo, logo abaixo de 120 px (use o monograma AV abaixo de 80 px), mais de um recurso gráfico por peça.
+- Não faça: texto amarelo, logo abaixo de 120 px (use o monograma AV abaixo de 80 px), movimento automático sem jeito de pausar.
 - Não faça: guepardo em aviso técnico, de segurança ou jurídico.
 - Não faça: gradiente em texto, barra colorida de um lado só, sombra dura sem desfoque.
 - Não faça: zero no lugar de dado ausente; use "—".

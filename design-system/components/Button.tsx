@@ -4,13 +4,14 @@ import { LoaderCircle } from "lucide-react";
 import { forwardRef, type ComponentProps, type ReactNode } from "react";
 import { cn } from "./utils";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "onBrand";
 export type ButtonSize = "lg" | "md" | "sm";
 
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-brand-red text-text-on-brand active:bg-brand-wine disabled:bg-[#E9A3AE]",
   secondary: "bg-surface-base text-text-primary ring-[1.5px] ring-inset ring-brand-graphite active:bg-surface-sunken disabled:text-text-secondary disabled:ring-border-field",
   ghost: "bg-transparent text-text-primary underline-offset-4 active:bg-surface-sunken disabled:text-text-secondary",
+  onBrand: "bg-transparent text-text-on-brand ring-[1.5px] ring-inset ring-white active:bg-white/10",
   danger: "bg-surface-base text-text-danger ring-[1.5px] ring-inset ring-status-danger active:bg-status-danger-tint",
 };
 const sizes: Record<ButtonSize, string> = {

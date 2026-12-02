@@ -13,13 +13,19 @@ export type SearchState = { query: string; committed: string | null; category: s
 const initialSearch: SearchState = { query: "", committed: null, category: "todas", price: "todos", error: false };
 
 /** Telas empilhadas por cima das abas. */
-export type Entry = { kind: "produto"; id: string } | { kind: "busca" } | { kind: "favoritos" } | { kind: "pedido"; id: string };
+export type AuthMode = "entrar" | "criar";
+export type AuthDemo = "enviando" | "invalido" | "erros" | "criada" | null;
+export type Entry = { kind: "produto"; id: string } | { kind: "busca" } | { kind: "favoritos" } | { kind: "pedido"; id: string } | { kind: "auth"; mode: AuthMode };
 export type SheetId = "filtros" | "checkout" | "confirmacao" | "entrar" | "contato" | "chat";
 export type CheckoutView = "normal" | "carregando" | "semHorarios" | "semCep" | "cpfInvalido";
 export type PixView = "aguardando" | "indisponivel" | "pago";
 
 export type State = {
   splash: boolean;
+  /** Apresentação do app na primeira abertura. */
+  onboarding: boolean;
+  /** Se a página atual do onboarding tem fundo escuro (para a cor da barra de status). */
+  onboardingDark: boolean;
   tab: Tab;
   stack: Entry[];
   sheet: SheetId | null;
@@ -39,7 +45,7 @@ export type State = {
   afterLogin: SheetId | null;
   contactKind: "email" | "phone";
   /** Só para o painel de apresentação: abre o Entrar já num estado. */
-  authDemo: "enviando" | "invalido" | null;
+  authDemo: AuthDemo;
   notifications: boolean;
   orders: Order[];
   /** Pedido recém-feito, mostrado na confirmação. */
@@ -76,7 +82,11 @@ type Action =
   | { type: "user"; patch: Partial<User> }
   | { type: "afterLogin"; sheet: SheetId | null }
   | { type: "contactKind"; kind: "email" | "phone" }
-  | { type: "authDemo"; value: "enviando" | "invalido" | null }
+  | { type: "authDemo"; value: AuthDemo }
+  | { type: "onboarding"; value: boolean }
+  | { type: "onboardingDark"; value: boolean }
+  | { type: "openAuth"; mode: AuthMode }
+  | { type: "closeAuth" }
   | { type: "notifications"; value: boolean }
   | { type: "setOrders"; orders: Order[] }
   | { type: "order"; id: string; patch: Partial<Order> }
@@ -90,6 +100,8 @@ export const initialFavorites = ["cafe", "banana", "ovos"];
 
 const initial: State = {
   splash: true,
+  onboarding: true,
+  onboardingDark: true,
   tab: "home",
   stack: [],
   sheet: null,
@@ -177,6 +189,14 @@ function reducer(s: State, a: Action): State {
       return { ...s, afterLogin: a.sheet };
     case "contactKind":
       return { ...s, contactKind: a.kind };
+    case "onboarding":
+      return { ...s, onboarding: a.value, onboardingDark: true };
+    case "onboardingDark":
+      return { ...s, onboardingDark: a.value };
+    case "openAuth":
+      return { ...s, sheet: null, onboarding: false, stack: [...s.stack.filter((e) => e.kind !== "auth"), { kind: "auth", mode: a.mode }] };
+    case "closeAuth":
+      return { ...s, stack: s.stack.filter((e) => e.kind !== "auth") };
     case "authDemo":
       return { ...s, authDemo: a.value };
     case "notifications":

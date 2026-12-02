@@ -1,7 +1,8 @@
 "use client";
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
-import { Button, Chip, EmptyState, LargeTitle, OrderSteps, StatusBadge, formatBRL } from "@ds/components";
+import { motion } from "framer-motion";
+import { BrandHeader, Button, Chip, EmptyState, Float, OrderSteps, StatusBadge, ease, formatBRL, stagger } from "@ds/components";
 import { orderTotals, productById, type Order } from "../data";
 import { useCliente } from "../store";
 
@@ -35,10 +36,10 @@ export function OrdersScreen() {
 
   if (!state.user)
     return (
-      <div className="flex h-full flex-col bg-surface-base pt-[var(--top-inset)]">
-        <LargeTitle>Pedidos</LargeTitle>
+      <div className="flex h-full flex-col bg-surface-base">
+        <BrandHeader title="Pedidos" />
         <div className="flex flex-1 items-center pb-24">
-          <EmptyState pose="entrega" title="Entre para ver seus pedidos." action={<Button block onClick={() => dispatch({ type: "sheet", sheet: "entrar" })}>Entrar</Button>}>
+          <EmptyState pose="entrega" title="Entre para ver seus pedidos." action={<Button block onClick={() => dispatch({ type: "openAuth", mode: "entrar" })}>Entrar</Button>}>
             Acompanhe a entrega em tempo real e veja as compras anteriores.
           </EmptyState>
         </div>
@@ -46,8 +47,8 @@ export function OrdersScreen() {
     );
 
   return (
-    <div className="flex h-full flex-col bg-surface-base pt-[var(--top-inset)]">
-      <LargeTitle>Pedidos</LargeTitle>
+    <div className="flex h-full flex-col bg-surface-base">
+      <BrandHeader title="Pedidos" />
       {state.orders.length === 0 ? (
         <div className="flex flex-1 items-center pb-24">
           <EmptyState pose="sacolas" title="Nenhum pedido ainda." action={<Button block onClick={() => dispatch({ type: "tab", tab: "home" })}>Ir às compras</Button>}>
@@ -56,7 +57,7 @@ export function OrdersScreen() {
         </div>
       ) : (
         <>
-          <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-2 pt-3" role="group" aria-label="Filtrar pedidos">
+          <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-2 pt-4" role="group" aria-label="Filtrar pedidos">
             {filters.map((f) => (
               <Chip key={f.id} label={f.label} count={state.orders.filter(f.test).length} selected={filter === f.id} onClick={() => setFilter(f.id)} />
             ))}
@@ -66,12 +67,12 @@ export function OrdersScreen() {
               <p className="py-10 text-center text-body text-text-secondary">Nenhum pedido neste filtro.</p>
             ) : (
               <ul className="space-y-3">
-                {list.map((o) => {
+                {list.map((o, n) => {
                   const { total } = orderTotals(o);
                   const idx = stepIndex(o);
                   return (
-                    <li key={o.id}>
-                      <button
+                    <motion.li key={`${filter}-${o.id}`} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.36, ease, delay: stagger(n, 0.06) }}>
+                      <motion.button whileTap={{ scale: 0.98 }}
                         type="button"
                         onClick={() => dispatch({ type: "push", entry: { kind: "pedido", id: o.id } })}
                         className="w-full rounded-md bg-surface-base p-4 text-left shadow-1 ring-1 ring-inset ring-border-divider active:bg-surface-sunken"
@@ -94,8 +95,8 @@ export function OrdersScreen() {
                           <span className="text-[15px] text-text-secondary">{o.when}</span>
                           <span className="font-display-italic text-[17px] font-black tabular-nums">{formatBRL(total)}</span>
                         </div>
-                      </button>
-                    </li>
+                      </motion.button>
+                    </motion.li>
                   );
                 })}
               </ul>

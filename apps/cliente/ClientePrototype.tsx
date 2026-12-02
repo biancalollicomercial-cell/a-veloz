@@ -1,10 +1,12 @@
 "use client";
 import { AnimatePresence, MotionConfig, motion, useDragControls } from "framer-motion";
 import { BatteryFull, House, LayoutGrid, Receipt, ShoppingCart, Signal, UserRound, Wifi } from "lucide-react";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Dialog, TabBar, ToastProvider, cn, ease, useToast } from "@ds/components";
 import { demoOrders, products, type Order } from "./data";
-import { ContactSheet, LoginSheet } from "./screens/AuthSheets";
+import { ContactSheet } from "./screens/AuthSheets";
+import { AuthScreen } from "./screens/AuthScreen";
+import { OnboardingScreen } from "./screens/OnboardingScreen";
 import { CartScreen } from "./screens/CartScreen";
 import { CategoriesScreen } from "./screens/CategoriesScreen";
 import { CheckoutSheet } from "./screens/CheckoutSheet";
@@ -43,6 +45,7 @@ function StatusBar({ tone }: { tone: "light" | "dark" }) {
 /** Tela empilhada. Voltar pelo botão, pelo Esc ou arrastando a partir da borda esquerda. */
 function StackLayer({ entry, isTop, onBack }: { entry: Entry; isTop: boolean; onBack: () => void }) {
   const controls = useDragControls();
+  const { state } = useCliente();
   return (
     <motion.div
       className="absolute inset-0 z-40 shadow-3"
@@ -63,6 +66,7 @@ function StackLayer({ entry, isTop, onBack }: { entry: Entry; isTop: boolean; on
       {entry.kind === "busca" && <SearchScreen />}
       {entry.kind === "favoritos" && <FavoritesScreen />}
       {entry.kind === "pedido" && <OrderScreen id={entry.id} />}
+      {entry.kind === "auth" && <AuthScreen key={`${entry.mode}-${state.authDemo ?? "padrao"}`} mode={entry.mode} />}
       {isTop && <div aria-hidden className="absolute inset-y-0 left-0 z-30 w-5 touch-none" onPointerDown={(e) => controls.start(e)} />}
     </motion.div>
   );
@@ -94,16 +98,22 @@ function App({ device }: { device: boolean }) {
   const { state, dispatch } = useCliente();
   const t = totals(state.cart, state.coupon);
   const top = state.stack[state.stack.length - 1];
+  const tabIndex = tabs.findIndex((x) => x.id === state.tab);
+  const lastTab = useRef(tabIndex);
+  const tabDir = tabIndex === lastTab.current ? 0 : tabIndex > lastTab.current ? 1 : -1;
+  useEffect(() => {
+    lastTab.current = tabIndex;
+  }, [tabIndex]);
 
   // Abertura: some sozinha depois de um instante.
   useEffect(() => {
     if (!state.splash) return;
-    const id = setTimeout(() => dispatch({ type: "splash", value: false }), 1600);
+    const id = setTimeout(() => dispatch({ type: "splash", value: false }), 2300);
     return () => clearTimeout(id);
   }, [state.splash, dispatch]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !state.sheet && !state.dialog && state.stack.length && dispatch({ type: "back" });
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !state.sheet && !state.dialog && !state.onboarding && state.stack.length && dispatch({ type: "back" });
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [state.stack.length, state.sheet, state.dialog, dispatch]);
@@ -115,7 +125,8 @@ function App({ device }: { device: boolean }) {
     pedidos: <OrdersScreen />,
     perfil: <ProfileScreen />,
   };
-  const statusTone = state.splash || (!top && state.tab === "home" && !state.sheet) ? "light" : "dark";
+  const statusTone =
+    state.splash || (state.onboarding ? state.onboardingDark : top?.kind === "auth" || (!top && state.tab !== "carrinho" && !state.sheet && !state.dialog)) ? "light" : "dark";
   const toastOffset = state.sheet ? 150 : top ? (top.kind === "produto" ? 128 : 40) : state.tab === "carrinho" && t.count ? 172 : 96;
 
   return (
@@ -137,8 +148,21 @@ function App({ device }: { device: boolean }) {
         {device && <StatusBar tone={statusTone} />}
         {/* Abas: a de baixo recua um pouco quando uma tela abre por cima (como no iOS). */}
         <motion.div className="absolute inset-0" animate={{ x: top ? "-25%" : 0 }} transition={{ duration: 0.34, ease }}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={state.tab} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.14 }}>
+          <AnimatePresence mode="popLayout" initial={false} custom={tabDir}>
+            <motion.div
+              key={state.tab}
+              custom={tabDir}
+              className="absolute inset-0"
+              variants={{
+                enter: (d: number) => ({ x: d * 60, opacity: 0 }),
+                center: { x: 0, opacity: 1 },
+                exit: (d: number) => ({ x: d * -40, opacity: 0 }),
+              }}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.28, ease }}
+            >
               {tabScreen[state.tab]}
             </motion.div>
           </AnimatePresence>
@@ -165,10 +189,16 @@ function App({ device }: { device: boolean }) {
         <FiltersSheet />
         <CheckoutSheet />
         <ConfirmationSheet />
-        <LoginSheet />
         <ContactSheet />
         <LogoutDialog />
 
+        <AnimatePresence>
+          {state.onboarding && !state.splash && (
+            <motion.div key="onb" className="absolute inset-0 z-[85]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: 40 }} transition={{ duration: 0.35, ease }}>
+              <OnboardingScreen />
+            </motion.div>
+          )}
+        </AnimatePresence>
         <AnimatePresence>
           {state.splash && (
             <motion.div key="splash" className="absolute inset-0 z-[90]" exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
@@ -184,13 +214,13 @@ function App({ device }: { device: boolean }) {
 
 type ScreenId =
   | "splash" | "home" | "categorias" | "busca" | "filtros" | "produto" | "carrinho" | "checkout" | "confirmacao"
-  | "pedidos" | "pedido" | "perfil" | "favoritos" | "entrar" | "contato" | "sair";
+  | "pedidos" | "pedido" | "perfil" | "favoritos" | "entrar" | "contato" | "sair" | "onboarding" | "criar";
 
 const screenList: Array<{ group: string; items: Array<[ScreenId, string]> }> = [
-  { group: "Entrada e navegação", items: [["splash", "1. Splash"], ["home", "2. Home"], ["categorias", "3. Categorias"], ["busca", "4. Busca"], ["filtros", "5. Filtros da busca"]] },
+  { group: "Entrada e navegação", items: [["splash", "1. Splash"], ["onboarding", "Onboarding (novo)"], ["home", "2. Home"], ["categorias", "3. Categorias"], ["busca", "4. Busca"], ["filtros", "5. Filtros da busca"]] },
   { group: "Produto e compra", items: [["produto", "6. Detalhe do produto"], ["carrinho", "7. Carrinho"], ["checkout", "8. Finalizar compra"], ["confirmacao", "9. Pedido confirmado / Pix"]] },
   { group: "Pedidos", items: [["pedidos", "10. Meus pedidos"], ["pedido", "11. Acompanhar pedido"]] },
-  { group: "Conta", items: [["perfil", "12. Perfil"], ["favoritos", "13. Favoritos"], ["entrar", "14. Entrar"], ["contato", "15. Adicionar e-mail / telefone"], ["sair", "16. Sair da conta?"]] },
+  { group: "Conta", items: [["perfil", "12. Perfil"], ["favoritos", "13. Favoritos"], ["entrar", "14. Entrar"], ["criar", "Criar conta (novo)"], ["contato", "15. Adicionar e-mail / telefone"], ["sair", "16. Sair da conta?"]] },
 ];
 
 /** Pedido de exemplo para a confirmação e o Pix. */
@@ -205,12 +235,15 @@ function Presenter({ part }: { part: "telas" | "estados" }) {
   const top = state.stack[state.stack.length - 1];
   const current: ScreenId = state.splash
     ? "splash"
+    : state.onboarding
+      ? "onboarding"
+    : top?.kind === "auth"
+      ? (top.mode === "entrar" ? "entrar" : "criar")
     : state.dialog === "sair"
       ? "sair"
       : state.sheet === "filtros" ? "filtros"
       : state.sheet === "checkout" ? "checkout"
       : state.sheet === "confirmacao" ? "confirmacao"
-      : state.sheet === "entrar" ? "entrar"
       : state.sheet === "contato" ? "contato"
       : top?.kind === "produto" ? "produto"
       : top?.kind === "busca" ? "busca"
@@ -220,6 +253,7 @@ function Presenter({ part }: { part: "telas" | "estados" }) {
 
   const clean = (tab: Tab) => {
     dispatch({ type: "dialog", dialog: null });
+    dispatch({ type: "onboarding", value: false });
     dispatch({ type: "tab", tab });
   };
   const push = (entry: Entry, tab: Tab) => {
@@ -238,7 +272,7 @@ function Presenter({ part }: { part: "telas" | "estados" }) {
 
   const go = (id: ScreenId) => {
     switch (id) {
-      case "splash": dispatch({ type: "splash", value: true }); return;
+      case "splash": clean("home"); dispatch({ type: "onboarding", value: true }); dispatch({ type: "splash", value: true }); return;
       case "home": clean("home"); return;
       case "categorias": dispatch({ type: "catQuery", value: "" }); clean("categorias"); return;
       case "busca": search({}); push({ kind: "busca" }, "categorias"); return;
@@ -248,10 +282,12 @@ function Presenter({ part }: { part: "telas" | "estados" }) {
       case "checkout": login(); dispatch({ type: "checkoutView", value: "normal" }); if (!Object.keys(state.cart).length) dispatch({ type: "fillCart", cart: initialCart }); clean("carrinho"); dispatch({ type: "sheet", sheet: "checkout" }); return;
       case "confirmacao": withPixOrder(); dispatch({ type: "pixView", value: "aguardando" }); clean("carrinho"); dispatch({ type: "sheet", sheet: "confirmacao" }); return;
       case "pedidos": login(); if (!state.orders.length) dispatch({ type: "setOrders", orders: demoOrders }); clean("pedidos"); return;
-      case "pedido": login(); dispatch({ type: "setOrders", orders: demoOrders }); push({ kind: "pedido", id: "4827" }, "pedidos"); return;
+      case "pedido": login(); dispatch({ type: "setOrders", orders: demoOrders }); push({ kind: "pedido", id: "4829" }, "pedidos"); return;
       case "perfil": clean("perfil"); return;
       case "favoritos": push({ kind: "favoritos" }, "perfil"); return;
-      case "entrar": dispatch({ type: "logout" }); dispatch({ type: "authDemo", value: null }); clean("perfil"); dispatch({ type: "sheet", sheet: "entrar" }); return;
+      case "entrar": dispatch({ type: "logout" }); dispatch({ type: "authDemo", value: null }); clean("perfil"); dispatch({ type: "openAuth", mode: "entrar" }); return;
+      case "criar": dispatch({ type: "logout" }); dispatch({ type: "authDemo", value: null }); clean("perfil"); dispatch({ type: "openAuth", mode: "criar" }); return;
+      case "onboarding": clean("home"); dispatch({ type: "onboarding", value: true }); return;
       case "contato": login(); dispatch({ type: "user", patch: { phone: null } }); dispatch({ type: "contactKind", kind: "phone" }); clean("perfil"); dispatch({ type: "sheet", sheet: "contato" }); return;
       case "sair": login(); clean("perfil"); dispatch({ type: "dialog", dialog: "sair" }); return;
     }
@@ -361,6 +397,7 @@ function Presenter({ part }: { part: "telas" | "estados" }) {
       case "pedido":
         return (
           <>
+            <Opt on={order?.id === "4829"} onClick={() => openOrder("4829")}>Saiu para entrega (rota ao vivo)</Opt>
             <Opt on={order?.id === "4827"} onClick={() => openOrder("4827")}>Preparando, com item em falta</Opt>
             <Opt on={order?.id === "4831"} onClick={() => openOrder("4831")}>Aguardando pagamento</Opt>
             <Opt on={order?.id === "4812"} onClick={() => openOrder("4812")}>Pronto para retirar no balcão</Opt>
@@ -382,20 +419,24 @@ function Presenter({ part }: { part: "telas" | "estados" }) {
             <Opt on={state.favorites.length === 0} onClick={() => dispatch({ type: "setFavorites", ids: [] })}>Nenhum favorito</Opt>
           </>
         );
-      case "entrar": {
-        const demo = (value: "enviando" | "invalido" | null) => {
-          dispatch({ type: "sheet", sheet: null });
-          dispatch({ type: "authDemo", value });
-          setTimeout(() => dispatch({ type: "sheet", sheet: "entrar" }), 30);
-        };
+      case "onboarding":
+        return <Opt on onClick={() => dispatch({ type: "onboarding", value: true })}>Três páginas (arraste ou toque em Próximo)</Opt>;
+      case "entrar":
         return (
           <>
-            <Opt on={!state.authDemo} onClick={() => demo(null)}>Padrão</Opt>
-            <Opt on={state.authDemo === "enviando"} onClick={() => demo("enviando")}>Enviando código</Opt>
-            <Opt on={state.authDemo === "invalido"} onClick={() => demo("invalido")}>Código inválido</Opt>
+            <Opt on={!state.authDemo} onClick={() => dispatch({ type: "authDemo", value: null })}>Padrão</Opt>
+            <Opt on={state.authDemo === "enviando"} onClick={() => dispatch({ type: "authDemo", value: "enviando" })}>Enviando código</Opt>
+            <Opt on={state.authDemo === "invalido"} onClick={() => dispatch({ type: "authDemo", value: "invalido" })}>Código inválido</Opt>
           </>
         );
-      }
+      case "criar":
+        return (
+          <>
+            <Opt on={!state.authDemo} onClick={() => dispatch({ type: "authDemo", value: null })}>Padrão</Opt>
+            <Opt on={state.authDemo === "erros"} onClick={() => dispatch({ type: "authDemo", value: "erros" })}>Campos com erro</Opt>
+            <Opt on={state.authDemo === "criada"} onClick={() => dispatch({ type: "authDemo", value: "criada" })}>Conta criada</Opt>
+          </>
+        );
       case "contato":
         return (
           <>
