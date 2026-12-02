@@ -1,0 +1,55 @@
+@import "tailwindcss";
+@import "../design-system/tokens/tokens.css";
+
+@import "@fontsource/exo-2/latin-800-italic.css";
+@import "@fontsource/exo-2/latin-900-italic.css";
+@import "@fontsource/nunito-sans/latin-400.css";
+@import "@fontsource/nunito-sans/latin-600.css";
+@import "@fontsource/nunito-sans/latin-700.css";
+@import "@fontsource/nunito-sans/latin-800.css";
+
+@source "../design-system";
+@source "../apps";
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-text-primary);
+    background: var(--color-surface-base);
+    font-variant-numeric: tabular-nums;
+  }
+  ::selection {
+    background: var(--color-brand-yellow);
+    color: var(--color-brand-graphite);
+  }
+  input {
+    caret-color: var(--color-brand-red);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+  button {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+@utility font-display-italic {
+  font-family: var(--font-display);
+  font-style: italic;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
