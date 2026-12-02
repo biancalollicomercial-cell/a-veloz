@@ -96,6 +96,7 @@ export function Dialog({
   onConfirm,
   cancelLabel = "Cancelar",
   destructive,
+  confirmDisabled,
 }: {
   open: boolean;
   onClose: () => void;
@@ -105,6 +106,8 @@ export function Dialog({
   onConfirm: () => void;
   cancelLabel?: string;
   destructive?: boolean;
+  /** Para diálogos com campo: o botão só libera quando o texto é válido. */
+  confirmDisabled?: boolean;
 }) {
   const id = useId();
   useEffect(() => {
@@ -136,14 +139,15 @@ export function Dialog({
               <button
                 type="button"
                 onClick={onConfirm}
+                disabled={confirmDisabled}
                 className={cn(
-                  "h-[52px] rounded-md text-body-strong",
+                  "h-[52px] rounded-md text-body-strong disabled:cursor-not-allowed disabled:opacity-45",
                   destructive ? "bg-surface-base text-text-danger ring-[1.5px] ring-inset ring-status-danger active:bg-status-danger-tint" : "bg-brand-red text-text-on-brand active:bg-brand-wine",
                 )}
               >
                 {confirmLabel}
               </button>
-              <button type="button" onClick={onClose} autoFocus className="h-[52px] rounded-md text-body-strong active:bg-surface-sunken">
+              <button type="button" onClick={onClose} autoFocus={!confirmDisabled} className="h-[52px] rounded-md text-body-strong active:bg-surface-sunken">
                 {cancelLabel}
               </button>
             </div>

@@ -16,7 +16,8 @@
     "plugins": [{ "name": "next" }],
     "paths": {
       "@ds/*": ["./design-system/*"],
-      "@cliente/*": ["./apps/cliente/*"]
+      "@cliente/*": ["./apps/cliente/*"],
+      "@entregador/*": ["./apps/entregador/*"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],

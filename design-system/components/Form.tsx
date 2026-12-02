@@ -79,7 +79,7 @@ export function NavBar({ title, onBack, action, className }: { title?: string; o
 }
 
 /** Código de 6 números. Um campo real por baixo (cola, autocompletar do SMS), caixas só de leitura por cima. */
-export function OtpInput({ value, onChange, error, label = "Código de 6 números" }: { value: string; onChange: (v: string) => void; error?: boolean; label?: string }) {
+export function OtpInput({ value, onChange, error, label = "Código de 6 números", length = 6 }: { value: string; onChange: (v: string) => void; error?: boolean; label?: string; length?: number }) {
   const ref = useRef<HTMLInputElement>(null);
   return (
     <div className="relative" onClick={() => ref.current?.focus()}>
@@ -89,19 +89,19 @@ export function OtpInput({ value, onChange, error, label = "Código de 6 número
         aria-invalid={error || undefined}
         inputMode="numeric"
         autoComplete="one-time-code"
-        maxLength={6}
+        maxLength={length}
         value={value}
-        onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 6))}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, length))}
         className="peer absolute inset-0 z-10 h-full w-full cursor-text opacity-0"
       />
       <div aria-hidden className="flex justify-between gap-2">
-        {Array.from({ length: 6 }).map((_, i) => {
-          const active = i === Math.min(value.length, 5);
+        {Array.from({ length }).map((_, i) => {
+          const active = i === Math.min(value.length, length - 1);
           return (
             <span
               key={i}
               className={cn(
-                "flex h-14 flex-1 items-center justify-center rounded-sm bg-surface-base text-[24px] font-extrabold tabular-nums ring-inset",
+                length <= 4 ? "flex h-16 flex-1 items-center text-[30px]!" : "flex h-14 flex-1 items-center", "flex items-center justify-center rounded-sm bg-surface-base text-[24px] font-extrabold tabular-nums ring-inset",
                 error ? "ring-2 ring-status-danger" : active ? "ring-2 ring-brand-wine" : "ring-[1.5px] ring-border-field",
               )}
             >

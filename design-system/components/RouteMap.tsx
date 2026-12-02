@@ -1,6 +1,6 @@
 "use client";
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring, useTransform } from "framer-motion";
-import { House, Store } from "lucide-react";
+import { Check, House, LocateOff, Store } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Mascot } from "./Brand";
 import { cn } from "./utils";
@@ -65,7 +65,18 @@ const H = 240;
  * `progress` de 0 (na loja) a 1 (entregue). Com `live`, o guepardo avança sozinho até `liveTo`.
  * O movimento roda fora do React (valores de movimento), então a tela não é redesenhada a cada quadro.
  */
-export function RouteMap({ progress, live = false, liveTo = 0.92, eta, className, label }: { progress: number; live?: boolean; liveTo?: number; eta?: string; className?: string; label: string }) {
+export type MapStop = { t: number; n: number; state: "feita" | "proxima" | "falta" };
+
+/**
+ * `stops`: paradas numeradas ao longo da rota (app do entregador); sem elas, o fim da rota é a casa do cliente.
+ * `noLocation`: sem GPS, a posição atual some e o mapa avisa.
+ */
+export function RouteMap({
+  progress, live = false, liveTo = 0.92, liveSeconds = 26, eta, className, label, stops, riderSize = 80, noLocation = false,
+}: {
+  progress: number; live?: boolean; liveTo?: number; liveSeconds?: number; eta?: string; className?: string; label: string;
+  stops?: MapStop[]; riderSize?: number; noLocation?: boolean;
+}) {
   const reduce = useReducedMotion();
   const path = useRef<SVGPathElement>(null);
   const t = useMotionValue(progress);
@@ -100,10 +111,20 @@ export function RouteMap({ progress, live = false, liveTo = 0.92, eta, className
     t.set(progress);
     place(progress);
     if (!live || reduce) return;
-    const ctrl = animate(t, liveTo, { duration: 26, ease: "linear" });
+    const ctrl = animate(t, liveTo, { duration: liveSeconds, ease: "linear" });
     return () => ctrl.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [progress, live, liveTo, reduce]);
+  }, [progress, live, liveTo, liveSeconds, reduce]);
+
+  const [pins, setPins] = useState<Array<MapStop & { x: number; y: number }>>([]);
+  const stopsKey = stops?.map((p) => `${p.t}${p.state}`).join() ?? "";
+  useEffect(() => {
+    const el = path.current;
+    if (!el || !stops) return setPins([]);
+    const len = el.getTotalLength();
+    setPins(stops.map((p) => ({ ...p, ...(({ x, y }) => ({ x, y }))(el.getPointAtLength(len * p.t)) })));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stopsKey]);
 
   const done = progress >= 1;
   const pct = (x: number, y: number) => ({ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` });
@@ -150,21 +171,44 @@ export function RouteMap({ progress, live = false, liveTo = 0.92, eta, className
           <Store className="size-[18px]" aria-hidden />
         </span>
       </span>
-      <span className="absolute -translate-x-1/2 -translate-y-1/2" style={pct(300, 40)}>
-        {!done && !reduce && <motion.span aria-hidden className="absolute inset-0 rounded-pill bg-brand-red" animate={{ scale: [1, 2], opacity: [0.35, 0] }} transition={{ duration: 1.6, repeat: Infinity }} />}
-        <span className={cn("relative flex size-9 items-center justify-center rounded-pill text-white shadow-2 ring-[3px] ring-white", done ? "bg-status-success" : "bg-brand-red")}>
-          <House className="size-[18px]" aria-hidden />
+      {stops ? (
+        pins.map((p) => (
+          <span key={p.n} className="absolute -translate-x-1/2 -translate-y-1/2" style={pct(p.x, p.y)}>
+            {p.state === "proxima" && !reduce && <motion.span aria-hidden className="absolute inset-0 rounded-pill bg-brand-red" animate={{ scale: [1, 2.1], opacity: [0.4, 0] }} transition={{ duration: 1.6, repeat: Infinity }} />}
+            <span
+              className={cn(
+                "relative flex items-center justify-center rounded-pill font-display-italic font-black shadow-2 ring-[3px] ring-white",
+                p.state === "proxima" ? "size-9 bg-brand-red text-[17px] text-white" : p.state === "feita" ? "size-7 bg-status-success text-white" : "size-8 bg-brand-graphite text-[15px] text-white",
+              )}
+            >
+              {p.state === "feita" ? <Check className="size-4" strokeWidth={3} aria-hidden /> : p.n}
+            </span>
+          </span>
+        ))
+      ) : (
+        <span className="absolute -translate-x-1/2 -translate-y-1/2" style={pct(300, 40)}>
+          {!done && !reduce && <motion.span aria-hidden className="absolute inset-0 rounded-pill bg-brand-red" animate={{ scale: [1, 2], opacity: [0.35, 0] }} transition={{ duration: 1.6, repeat: Infinity }} />}
+          <span className={cn("relative flex size-9 items-center justify-center rounded-pill text-white shadow-2 ring-[3px] ring-white", done ? "bg-status-success" : "bg-brand-red")}>
+            <House className="size-[18px]" aria-hidden />
+          </span>
         </span>
-      </span>
+      )}
+
+      {noLocation && (
+        <span className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-pill bg-brand-graphite/90 px-3 py-2 text-[15px] font-bold text-white">
+          <LocateOff className="size-5 shrink-0 text-brand-yellow" aria-hidden />
+          Sem sua localização agora
+        </span>
+      )}
 
       {/* guepardo de moto */}
-      <motion.div className="absolute" style={{ left, top, x: "-50%", y: "-78%", rotate: lean, transformOrigin: "50% 90%" }}>
+      <motion.div className={cn("absolute", noLocation && "hidden")} style={{ left, top, x: "-50%", y: "-78%", rotate: lean, transformOrigin: "50% 90%" }}>
         {eta && (
           <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -top-11 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-pill bg-brand-graphite px-2.5 py-1 text-[12px] font-extrabold text-white shadow-2">
             {eta}
           </motion.span>
         )}
-        <MotoRider size={80} moving={live && !done} flip={flip} />
+        <MotoRider size={riderSize} moving={live && !done} flip={flip} />
       </motion.div>
     </div>
   );
