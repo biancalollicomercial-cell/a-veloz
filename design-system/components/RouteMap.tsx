@@ -1,5 +1,5 @@
 "use client";
-import { motion, useReducedMotion } from "framer-motion";
+import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { House, Store } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Mascot } from "./Brand";
@@ -13,19 +13,21 @@ export function MotoRider({ size = 76, moving = true, flip = false }: { size?: n
   const reduce = useReducedMotion();
   const go = moving && !reduce;
   return (
-    <div className="relative" style={{ width: size, height: size, transform: flip ? "scaleX(-1)" : undefined }}>
-      {/* rastro de velocidade */}
+    <motion.div className="relative" style={{ width: size, height: size }} animate={{ scaleX: flip ? -1 : 1 }} transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 24 }}>
+      {/* rastro de velocidade, atrás do baú */}
       {go && (
-        <span className="absolute left-[-14px] top-[52%] flex flex-col gap-[3px]" aria-hidden>
-          {[14, 10, 6].map((w, i) => (
-            <motion.span key={i} className="ml-auto h-[3px] rounded-pill bg-brand-yellow" style={{ width: w }} animate={{ x: [0, -5, 0], opacity: [1, 0.35, 1] }} transition={{ duration: 0.5, repeat: Infinity, delay: i * 0.08 }} />
+        <span className="absolute left-[-16px] top-[50%] flex flex-col gap-[3px]" aria-hidden>
+          {[16, 11, 7].map((w, i) => (
+            <motion.span key={i} className="ml-auto h-[3px] rounded-pill bg-brand-yellow" style={{ width: w }} animate={{ x: [0, -7], opacity: [1, 0] }} transition={{ duration: 0.7, repeat: Infinity, ease: "easeOut", delay: i * 0.14 }} />
           ))}
         </span>
       )}
-      <motion.div className="absolute inset-0" animate={go ? { y: [0, -1.5, 0], rotate: [0, -1, 0] } : undefined} transition={{ duration: 0.36, repeat: Infinity }}>
-        {/* guepardo: só o tronco aparece, as pernas ficam atrás da moto */}
-        <div className="absolute overflow-hidden" style={{ left: size * 0.16, top: -size * 0.08, width: size * 0.62, height: size * 0.62 }}>
-          <Mascot pose="entrega" size={size * 0.7} className="max-w-none" />
+      <motion.div className="absolute inset-0" animate={go ? { y: [0, -1.6], rotate: [0, -1.2] } : { y: 0, rotate: 0 }} transition={go ? { duration: 0.6, repeat: Infinity, repeatType: "mirror", ease: "easeInOut" } : { duration: 0.3 }}>
+        {/* guepardo: a pose oficial anda para a esquerda, então é espelhada para olhar para o guidão. Só o tronco aparece. */}
+        <div className="absolute overflow-hidden" style={{ left: size * 0.2, top: -size * 0.1, width: size * 0.62, height: size * 0.64 }}>
+          <div style={{ transform: "scaleX(-1)", width: size * 0.7, marginLeft: -size * 0.08 }}>
+            <Mascot pose="entrega" size={size * 0.7} className="max-w-none" />
+          </div>
         </div>
         <svg viewBox="0 0 80 80" width={size} height={size} className="absolute inset-0" aria-hidden>
           {/* baú de entrega */}
@@ -41,7 +43,7 @@ export function MotoRider({ size = 76, moving = true, flip = false }: { size?: n
           {[18, 60].map((cx) => (
             <g key={cx}>
               <circle cx={cx} cy="60" r="9" fill="#171313" />
-              <motion.g style={{ originX: `${cx}px`, originY: "60px" }} animate={go ? { rotate: 360 } : undefined} transition={{ duration: 0.5, repeat: Infinity, ease: "linear" }}>
+              <motion.g style={{ originX: `${cx}px`, originY: "60px" }} animate={go ? { rotate: 360 } : undefined} transition={{ duration: 0.45, repeat: Infinity, ease: "linear" }}>
                 <circle cx={cx} cy="60" r="4" fill="#FFF0D5" />
                 <path d={`M${cx - 4} 60 H${cx + 4}`} stroke="#171313" strokeWidth="1.5" />
               </motion.g>
@@ -49,48 +51,61 @@ export function MotoRider({ size = 76, moving = true, flip = false }: { size?: n
           ))}
         </svg>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }
 
-const ROUTE = "M60 200 H150 V120 H250 V40 H300";
+/** Rota com cantos arredondados, para a moto fazer a curva em vez de virar no seco. */
+const ROUTE = "M60 200 H136 Q150 200 150 186 V134 Q150 120 164 120 H236 Q250 120 250 106 V54 Q250 40 264 40 H300";
 const W = 360;
 const H = 240;
 
 /**
  * Mapa ilustrado do bairro (fictício) com a rota da loja até a casa.
  * `progress` de 0 (na loja) a 1 (entregue). Com `live`, o guepardo avança sozinho até `liveTo`.
+ * O movimento roda fora do React (valores de movimento), então a tela não é redesenhada a cada quadro.
  */
 export function RouteMap({ progress, live = false, liveTo = 0.92, eta, className, label }: { progress: number; live?: boolean; liveTo?: number; eta?: string; className?: string; label: string }) {
   const reduce = useReducedMotion();
   const path = useRef<SVGPathElement>(null);
-  const [t, setT] = useState(progress);
-  const [pt, setPt] = useState({ x: 60, y: 200, flip: false });
+  const t = useMotionValue(progress);
+  const x = useMotionValue(60);
+  const y = useMotionValue(200);
+  const leanRaw = useMotionValue(0);
+  const lean = useSpring(leanRaw, { stiffness: 120, damping: 18 });
+  const [flip, setFlip] = useState(false);
+  const left = useTransform(x, (v) => `${(v / W) * 100}%`);
+  const top = useTransform(y, (v) => `${(v / H) * 100}%`);
+  const dash = useTransform(t, (v) => `${v} 1`);
 
-  // avança devagar quando a entrega está a caminho
-  useEffect(() => {
-    setT(progress);
-    if (!live || reduce) return;
-    let raf = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const k = Math.min(1, (now - start) / 26000);
-      setT(progress + (liveTo - progress) * k);
-      if (k < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [progress, live, liveTo, reduce]);
-
-  useEffect(() => {
+  const place = (v: number) => {
     const el = path.current;
     if (!el) return;
     const len = el.getTotalLength();
-    const p = el.getPointAtLength(len * t);
-    const q = el.getPointAtLength(Math.min(len, len * t + 2));
-    setPt({ x: p.x, y: p.y, flip: q.x < p.x - 0.1 });
-  }, [t]);
+    const p = el.getPointAtLength(len * v);
+    const q = el.getPointAtLength(Math.min(len, len * v + 3));
+    const dx = q.x - p.x;
+    const dy = q.y - p.y;
+    const d = Math.hypot(dx, dy) || 1;
+    x.set(p.x);
+    y.set(p.y);
+    // subindo no mapa: empina um pouco; descendo: abaixa o bico
+    leanRaw.set((dy / d) * 10);
+    if (Math.abs(dx) > 0.2) setFlip(dx < 0);
+  };
+  useMotionValueEvent(t, "change", place);
 
+  // avança devagar e sem solavancos quando a entrega está a caminho
+  useEffect(() => {
+    t.set(progress);
+    place(progress);
+    if (!live || reduce) return;
+    const ctrl = animate(t, liveTo, { duration: 26, ease: "linear" });
+    return () => ctrl.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [progress, live, liveTo, reduce]);
+
+  const done = progress >= 1;
   const pct = (x: number, y: number) => ({ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` });
 
   return (
@@ -126,7 +141,7 @@ export function RouteMap({ progress, live = false, liveTo = 0.92, eta, className
         <text x="160" y="34" fontSize="8" fontWeight="700" fill="#9A8774">R. das Acácias</text>
         {/* rota: o que falta tracejado, o que já foi em vinho */}
         <path d={ROUTE} fill="none" stroke="#D00123" strokeOpacity="0.35" strokeWidth="5" strokeDasharray="2 7" strokeLinecap="round" strokeLinejoin="round" />
-        <path ref={path} d={ROUTE} fill="none" stroke="#8E131F" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${t} 1`} />
+        <motion.path ref={path} d={ROUTE} fill="none" stroke="#8E131F" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" pathLength={1} style={{ strokeDasharray: dash }} />
       </svg>
 
       {/* loja e casa */}
@@ -136,21 +151,21 @@ export function RouteMap({ progress, live = false, liveTo = 0.92, eta, className
         </span>
       </span>
       <span className="absolute -translate-x-1/2 -translate-y-1/2" style={pct(300, 40)}>
-        {t < 1 && !reduce && <motion.span aria-hidden className="absolute inset-0 rounded-pill bg-brand-red" animate={{ scale: [1, 2], opacity: [0.35, 0] }} transition={{ duration: 1.6, repeat: Infinity }} />}
-        <span className={cn("relative flex size-9 items-center justify-center rounded-pill text-white shadow-2 ring-[3px] ring-white", t >= 1 ? "bg-status-success" : "bg-brand-red")}>
+        {!done && !reduce && <motion.span aria-hidden className="absolute inset-0 rounded-pill bg-brand-red" animate={{ scale: [1, 2], opacity: [0.35, 0] }} transition={{ duration: 1.6, repeat: Infinity }} />}
+        <span className={cn("relative flex size-9 items-center justify-center rounded-pill text-white shadow-2 ring-[3px] ring-white", done ? "bg-status-success" : "bg-brand-red")}>
           <House className="size-[18px]" aria-hidden />
         </span>
       </span>
 
       {/* guepardo de moto */}
-      <div className="absolute -translate-x-1/2 -translate-y-[78%]" style={pct(pt.x, pt.y)}>
+      <motion.div className="absolute" style={{ left, top, x: "-50%", y: "-78%", rotate: lean, transformOrigin: "50% 90%" }}>
         {eta && (
-          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-pill bg-brand-graphite px-2.5 py-1 text-[12px] font-extrabold text-white shadow-2">
+          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -top-11 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-pill bg-brand-graphite px-2.5 py-1 text-[12px] font-extrabold text-white shadow-2">
             {eta}
           </motion.span>
         )}
-        <MotoRider size={80} moving={live && t < 1} flip={pt.flip} />
-      </div>
+        <MotoRider size={80} moving={live && !done} flip={flip} />
+      </motion.div>
     </div>
   );
 }

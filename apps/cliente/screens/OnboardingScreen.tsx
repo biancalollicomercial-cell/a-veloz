@@ -1,8 +1,20 @@
 "use client";
-import { AnimatePresence, motion, type PanInfo } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "framer-motion";
 import { useState, type ReactNode } from "react";
 import { Button, Float, Mascot, MotoRider, SpeedStripes, StripeField, cn, ease, type MascotPose } from "@ds/components";
 import { useCliente } from "../store";
+
+/** Faixas da rua correndo para trás, em loop contínuo. */
+function RoadDashes() {
+  const reduce = useReducedMotion();
+  return (
+    <div aria-hidden className="absolute bottom-[29px] left-0 right-0 h-[3px] overflow-hidden">
+      <motion.div className="flex w-max gap-6" animate={reduce ? undefined : { x: [0, -56] }} transition={{ duration: 0.22, repeat: Infinity, ease: "linear" }}>
+        {Array.from({ length: 24 }).map((_, i) => <span key={i} className="h-[3px] w-8 shrink-0 rounded-pill bg-brand-yellow/70" />)}
+      </motion.div>
+    </div>
+  );
+}
 
 type Page = { id: string; bg: string; dark: boolean; title: string; text: string; art: ReactNode };
 
@@ -22,9 +34,11 @@ const pages: Page[] = [
     title: "Veja o pedido chegando, rua por rua.",
     text: "Acompanhe a moto no mapa e fale com quem separa suas compras.",
     art: (
-      <div className="relative flex h-[250px] w-full items-end justify-center">
+      <div className="relative flex h-[250px] w-full items-end justify-center overflow-hidden">
+        {/* a rua passa por baixo e o guepardo segue em frente: sensação de velocidade sem andar de ré */}
         <div aria-hidden className="absolute bottom-6 left-0 right-0 h-3 rounded-pill bg-white/15" />
-        <motion.div animate={{ x: [-40, 40, -40] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}>
+        <RoadDashes />
+        <motion.div initial={{ x: -260 }} animate={{ x: 0 }} transition={{ type: "spring", stiffness: 70, damping: 16, delay: 0.15 }}>
           <MotoRider size={190} />
         </motion.div>
       </div>
