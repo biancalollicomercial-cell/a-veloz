@@ -21,7 +21,7 @@ export function ToastProvider({ children, bottomOffset = 96 }: { children: React
   return (
     <Ctx.Provider value={show}>
       {children}
-      <div className="pointer-events-none absolute inset-x-4 z-40" style={{ bottom: bottomOffset }} aria-live="polite">
+      <div className="pointer-events-none absolute inset-x-4 z-[75]" style={{ bottom: bottomOffset }} aria-live="polite">
         <AnimatePresence>
           {toast && (
             <motion.div

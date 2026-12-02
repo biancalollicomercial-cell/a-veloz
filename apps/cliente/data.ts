@@ -77,3 +77,105 @@ export const address = "Rua das Acácias, 120";
 export function normalize(s: string) {
   return s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 }
+
+// ---------- Conta, pedidos e entrega (tudo fictício) ----------
+
+export type User = { name: string; email: string | null; phone: string | null; cpf: string | null };
+export const demoUser: User = { name: "Marina Lopes", email: "marina.lopes@exemplo.com", phone: null, cpf: null };
+
+export const store = { name: "A Veloz · Vila Aurora", street: "Av. dos Ipês, 850", hours: "Todos os dias, das 7h às 22h" };
+export const deliveryAddress = { street: "Rua das Acácias, 120", district: "Vila Aurora", cep: "04567-120", city: "São Paulo, SP" };
+export const OUTSIDE_CEP = "09999-000";
+
+export const recentSearches = ["café", "banana", "detergente", "leite"];
+
+export type Mode = "rapida" | "agendada" | "retirada";
+export const deliveryFee: Record<Mode, number> = { rapida: 9.9, agendada: 6.9, retirada: 0 };
+export const slotDays = [
+  { id: "hoje", label: "Hoje", date: "qua., 2 dez.", slots: ["16h às 17h", "17h às 18h", "19h às 20h"] },
+  { id: "amanha", label: "Amanhã", date: "qui., 3 dez.", slots: ["8h às 9h", "9h às 10h", "10h às 11h", "14h às 15h", "18h às 19h"] },
+  { id: "sexta", label: "Sexta", date: "sex., 4 dez.", slots: ["8h às 9h", "11h às 12h", "15h às 16h"] },
+];
+
+export type Payment = "pix" | "dinheiro" | "cartao";
+export type OrderItem = { id: string; qty: number; status?: "trocado" | "removido"; substitute?: { name: string; unit: string; price: number } };
+export type Order = {
+  id: string;
+  date: string;
+  mode: "entrega" | "retirada";
+  status: "aguardando" | "pago" | "preparando" | "saiu" | "pronto" | "entregue" | "cancelado";
+  payment: Payment;
+  items: OrderItem[];
+  fee: number;
+  when: string;
+  times: string[];
+  /** Item em falta esperando resposta do cliente. */
+  pending?: { itemId: string; suggestion: { name: string; unit: string; price: number }; seconds: number };
+  chat: "aberto" | "encerrado";
+  refund?: number;
+  ifMissing?: "trocar" | "remover";
+  coupon?: number;
+  canceledNote?: string;
+};
+
+export const demoOrders: Order[] = [
+  {
+    id: "4827", date: "Hoje, 10:42", mode: "entrega", status: "preparando", payment: "pix", fee: 0, when: "Chega até 11:40",
+    items: [{ id: "arroz", qty: 1 }, { id: "cafe", qty: 1 }, { id: "leite", qty: 2 }, { id: "banana", qty: 1 }, { id: "ovos", qty: 1 }, { id: "patinho", qty: 2 }, { id: "frango", qty: 1 }],
+    times: ["10:43", "10:51"],
+    pending: { itemId: "cafe", suggestion: { name: "Café extraforte torrado e moído", unit: "Pacote 500 g", price: 19.49 }, seconds: 272 },
+    chat: "aberto",
+  },
+  {
+    id: "4812", date: "Hoje, 09:15", mode: "retirada", status: "pronto", payment: "cartao", fee: 0, when: "Pronto desde 09:58",
+    items: [{ id: "pao", qty: 2 }, { id: "maca", qty: 1 }, { id: "agua", qty: 6 }],
+    times: ["09:15", "09:22", "09:58"], chat: "encerrado",
+  },
+  {
+    id: "4790", date: "Seg., 30 nov.", mode: "entrega", status: "entregue", payment: "pix", fee: 9.9, when: "Entregue às 18:36",
+    items: [
+      { id: "feijao", qty: 2 }, { id: "tilapia", qty: 1, status: "trocado", substitute: { name: "Filé de merluza", unit: "Bandeja 500 g", price: 19.9 } },
+      { id: "detergente", qty: 3 }, { id: "guarana", qty: 1, status: "removido" },
+    ],
+    times: ["17:40", "17:48", "18:12", "18:36"], chat: "encerrado", refund: 12.54,
+  },
+  {
+    id: "4755", date: "Qui., 26 nov.", mode: "entrega", status: "cancelado", payment: "pix", fee: 9.9, when: "Cancelado às 15:02",
+    items: [{ id: "multiuso", qty: 2 }, { id: "biscoito", qty: 4 }],
+    times: [], chat: "encerrado", canceledNote: "Você cancelou antes da separação. Os R$ 39,66 voltaram para o seu Pix em 26 nov.",
+  },
+];
+
+/** Validação real de CPF (dígitos verificadores), só no navegador. */
+export function validCpf(raw: string) {
+  const d = raw.replace(/\D/g, "");
+  if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false;
+  const calc = (n: number) => {
+    let s = 0;
+    for (let i = 0; i < n; i++) s += Number(d[i]) * (n + 1 - i);
+    const r = (s * 10) % 11;
+    return r === 10 ? 0 : r;
+  };
+  return calc(9) === Number(d[9]) && calc(10) === Number(d[10]);
+}
+
+export function maskCpf(raw: string) {
+  const d = raw.replace(/\D/g, "").slice(0, 11);
+  return d.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+}
+export function maskPhone(raw: string) {
+  const d = raw.replace(/\D/g, "").slice(0, 11);
+  if (d.length <= 2) return d;
+  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+export const TEST_OTP = "123456";
+
+export function orderTotals(o: Order) {
+  let sub = 0;
+  for (const it of o.items) {
+    if (it.status === "removido") continue;
+    sub += it.substitute ? it.substitute.price * it.qty : productById(it.id).price * it.qty;
+  }
+  return { subtotal: sub, total: sub + o.fee };
+}

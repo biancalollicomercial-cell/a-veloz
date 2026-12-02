@@ -83,7 +83,7 @@ export function HomeScreen() {
           className="flex items-center justify-between gap-3 overflow-hidden"
         >
           <Logo variant="branca" width={128} />
-          <button type="button" className="flex min-h-11 min-w-0 items-center gap-1.5 rounded-sm text-right text-text-on-brand active:bg-brand-wine" onClick={() => toast({ message: "Trocar endereço entra na etapa do checkout." })}>
+          <button type="button" className="flex min-h-11 min-w-0 items-center gap-1.5 rounded-sm text-right text-text-on-brand active:bg-brand-wine" onClick={() => toast({ message: "Cadastrar outros endereços entra numa próxima rodada.", duration: 2600 })}>
             <MapPin className="size-4 shrink-0" aria-hidden />
             <span className="flex min-w-0 flex-col leading-4">
               <span className="text-[12px] font-semibold">Entregar em</span>

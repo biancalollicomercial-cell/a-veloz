@@ -12,7 +12,7 @@ type Quote = { id: string; icon: typeof Truck; label: string; when: string; pric
 
 function quoteFor(free: boolean): Quote[] {
   return [
-    { id: "rapida", icon: Truck, label: "Entrega rápida", when: "Hoje, até 20h", price: free ? 0 : 9.9 },
+    { id: "rapida", icon: Truck, label: "Entrega rápida", when: "Hoje, em até 1 hora", price: free ? 0 : 9.9 },
     { id: "agendada", icon: Clock, label: "Entrega agendada", when: "Amanhã, escolha o horário", price: free ? 0 : 6.9 },
     { id: "retirada", icon: Store, label: "Retirar na loja", when: "Pronto em cerca de 1h", price: 0 },
   ];
@@ -282,7 +282,7 @@ export function CartScreen() {
             size="lg"
             className="flex-1"
             icon={<Lock className="size-4" aria-hidden />}
-            onClick={() => toast({ message: "Finalizar compra é a próxima tela a ser desenhada.", duration: 3000 })}
+            onClick={() => dispatch({ type: "sheet", sheet: "checkout" })}
           >
             Finalizar compra
           </Button>
