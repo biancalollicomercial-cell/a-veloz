@@ -27,3 +27,10 @@ No computador o app aparece dentro de um iPhone, com um painel ao lado para pula
 ## Validação
 
 As três telas do app do cliente estão em validação. As outras 58 telas só começam depois do aceite.
+
+## Ver as telas sem instalar nada
+
+As imagens de cada tela e de cada estado ficam em `docs/telas/`:
+
+- `visao-geral.png`: o app dentro do iPhone com o painel de estados
+- `home.png`, `detalhe-do-produto.png`, `carrinho.png`: todos os estados de cada tela
