@@ -7,7 +7,7 @@ import { orderTotals } from "../data";
 import { useCliente } from "../store";
 
 /** QR desenhado a partir do número do pedido. É fictício: não paga nada. */
-function FakeQr({ seed, size = 184 }: { seed: string; size?: number }) {
+export function FakeQr({ seed, size = 184 }: { seed: string; size?: number }) {
   const n = 25;
   const cells = useMemo(() => {
     let x = Number(seed) * 9301 + 49297;
