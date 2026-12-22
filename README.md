@@ -2,6 +2,10 @@
 
 Protótipos navegáveis do Supermercado A Veloz, feitos com Next.js, TypeScript, Tailwind CSS, Framer Motion e Lucide. Tudo usa dados fictícios e nada se conecta ao sistema de produção.
 
+## Vai desenvolver?
+
+Comece por [`docs/entrega-dev/LEIA-ME.md`](docs/entrega-dev/LEIA-ME.md). Lá estão os tokens prontos para web, iOS e Android, as regras de cada tela, o que cada tela precisa das APIs, as pendências com a loja e o checklist de aceite.
+
 ## Como rodar
 
 ```bash
@@ -9,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Abra http://localhost:3000 e escolha **App do cliente** ou **App do entregador** (ou vá direto em http://localhost:3000/cliente e http://localhost:3000/entregador).
+Abra http://localhost:3000 e escolha um dos quatro produtos (ou vá direto em `/cliente`, `/entregador`, `/admin` e `/site`).
 
 No computador o app aparece dentro de um iPhone, com um painel ao lado para pular entre as telas e ver cada estado (carregando, erro, vazio, sem conexão). No celular ele ocupa a tela inteira.
 
