@@ -1,6 +1,6 @@
 import { publicacoes, site } from "@/lib/site";
 import { Foto } from "./Foto";
-import { Surge } from "./Movimento";
+import { Curva, Fita, Flutua, Frase, Surge } from "./Movimento";
 
 const sites = [
   { nome: "biadevendas.com.br", url: "https://biadevendas.com.br" },
@@ -10,23 +10,24 @@ const sites = [
 
 export function Conteudo() {
   return (
-    <section id="conteudo" className="bg-tinta py-[clamp(6rem,14vh,10rem)] text-papel">
+    <section id="conteudo" className="overflow-clip bg-tinta text-papel">
+      <Curva de="papel" />
       <div className="margem grid gap-x-[5vw] gap-y-14 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <Surge>
-            <h2 className="titulo max-w-[12ch] text-[clamp(3rem,6.4vw,7rem)]">A conversa continua fora daqui.</h2>
+            <h2 className="titulo max-w-[12ch] text-[clamp(2.52rem,5.12vw,5.6rem)]"><Frase>A conversa continua fora daqui.</Frase></h2>
             <p className="mt-6 max-w-[40ch] text-lg leading-relaxed text-papel/80">Vídeo, bastidor, história de porta fechada e o que aprendi com ela. Escolha onde você gosta de ficar.</p>
           </Surge>
-          <Surge className="mt-12 max-w-[26rem]">
-            <Foto nome="retrato" sizes="(min-width: 1024px) 26rem, 90vw" alt="Retrato de Bianca Lolli sorrindo, de óculos de oncinha e camiseta preta" className="aspect-[4/5] w-full object-cover object-top" />
-          </Surge>
+          <Flutua forca={45} className="mt-14 max-w-[26rem]">
+            <Foto nome="retrato" sizes="(min-width: 1024px) 26rem, 90vw" alt="Retrato de Bianca Lolli sorrindo, de óculos de oncinha e camiseta preta" className="aspect-[4/5] w-full rounded-[50%] object-cover object-top" />
+          </Flutua>
         </div>
         <div className="lg:col-span-7">
           <ul>
             {site.canais.map((c) => (
               <li key={c.nome} className="border-t border-papel/30 last:border-b">
                 <a href={c.url} target="_blank" rel="noopener" className="group flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-5 hover:text-magenta">
-                  <span className="titulo text-[clamp(3rem,7.6vw,8rem)] transition-[font-stretch] duration-600 ease-porta lg:group-hover:[font-stretch:105%]">{c.nome}</span>
+                  <span className="titulo text-[clamp(2.52rem,6.08vw,6.4rem)] origin-left transition-transform duration-600 ease-porta group-hover:translate-x-5 group-hover:-rotate-2">{c.nome}</span>
                   <span className="text-lg">{c.usuario}</span>
                 </a>
               </li>
@@ -58,6 +59,7 @@ export function Conteudo() {
           </Surge>
         </div>
       </div>
+      <Fita desenho="alca" fita="papel" letra="tinta" texto="toc, toc, toc, tem alguém aí?   " className="mt-[clamp(1rem,4vw,4rem)]" />
     </section>
   );
 }

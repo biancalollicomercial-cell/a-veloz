@@ -2,7 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { interesses, type Interesse } from "@/lib/conteudo";
 import { linkConversa, site } from "@/lib/site";
-import { Surge } from "./Movimento";
+import { Curva, Frase } from "./Movimento";
 
 const campos = [
   { id: "nome", rotulo: "Nome", tipo: "text", auto: "name", obrigatorio: true },
@@ -49,8 +49,10 @@ export function Contato() {
   }
 
   return (
-    <section id="contato" className="margem bg-magenta py-[clamp(6rem,14vh,10rem)] text-tinta">
-      <Surge><h2 className="titulo max-w-[16ch] text-[clamp(3.2rem,9.4vw,10rem)]">Seu comercial está pronto para o próximo nível?</h2></Surge>
+    <section id="contato" className="overflow-x-clip bg-magenta text-tinta">
+      <Curva de="tinta" />
+      <div className="margem pb-[clamp(4rem,10vh,8rem)] pt-[clamp(1rem,4vh,3rem)]">
+      <h2 className="titulo max-w-[16ch] text-[clamp(2.69rem,7.52vw,8rem)]"><Frase>Seu comercial está pronto para o próximo nível?</Frase></h2>
       <div className="mt-[clamp(3rem,7vw,7rem)] grid gap-x-[6vw] gap-y-14 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <p className="max-w-[40ch] text-pretty text-lg leading-relaxed lg:text-xl lg:leading-relaxed">Se você procura desenvolvimento comercial, treinamento para sua equipe, direcionamento estratégico ou uma profissional para compartilhar conhecimento no seu evento, vamos conversar.</p>
@@ -59,11 +61,11 @@ export function Contato() {
 
         {estado.fase === "pronto" ? (
           <div role="status" className="lg:col-span-8">
-            <p className="titulo text-[clamp(2.4rem,5vw,5rem)]">Falta só apertar enviar.</p>
+            <p className="titulo text-[clamp(2.02rem,4vw,4rem)]">Falta só apertar enviar.</p>
             <p className="mt-5 max-w-[48ch] text-lg leading-relaxed">
               {temWhats ? "Abri o WhatsApp com a sua mensagem escrita." : estado.copiado ? "Abri o meu direct no Instagram e copiei a sua mensagem. É só colar lá." : "Abri o meu direct no Instagram. Copie o texto abaixo e cole lá."} Se a janela não abriu, use o botão.
             </p>
-            <pre className="mt-6 max-w-[60ch] whitespace-pre-wrap border-2 border-tinta p-5 font-[inherit] text-base">{estado.texto}</pre>
+            <pre className="mt-6 max-w-[60ch] whitespace-pre-wrap rounded-[2rem] rounded-bl-none border-2 border-tinta p-5 font-[inherit] text-base">{estado.texto}</pre>
             <div className="mt-6 flex flex-wrap gap-3">
               <a className="acao" data-tom="tinta" href={linkConversa(estado.texto)} target="_blank" rel="noopener">Abrir a conversa</a>
               <button type="button" className="acao" data-tom="linha" onClick={() => setEstado({ fase: "inicio" })}>Escrever outra</button>
@@ -75,7 +77,7 @@ export function Contato() {
               <legend className="text-xl font-semibold">Em qual porta você quer bater?</legend>
               <div className="mt-4 grid grid-cols-3 gap-2 lg:gap-3">
                 {interesses.map((n) => (
-                  <label key={n} className="titulo relative flex h-32 cursor-pointer items-end border-2 border-tinta p-3 text-[clamp(1.4rem,3.2vw,3rem)] transition-colors duration-400 hover:bg-tinta/10 has-checked:bg-tinta has-checked:text-papel has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-tinta lg:h-44 lg:p-5">
+                  <label key={n} className="titulo relative arco flex h-40 cursor-pointer items-end justify-center border-2 border-tinta p-3 pb-5 text-[clamp(1.05rem,2.56vw,2.4rem)] transition-[background-color,color,transform] duration-400 hover:-translate-y-2 has-checked:-translate-y-2 hover:bg-tinta/10 has-checked:bg-tinta has-checked:text-papel has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-tinta lg:h-64 lg:pb-8">
                     <input type="radio" name="interesse" value={n} checked={interesse === n} onChange={() => setInteresse(n)} className="sr-only" />
                     {n}
                   </label>
@@ -102,6 +104,7 @@ export function Contato() {
             </div>
           </form>
         )}
+      </div>
       </div>
     </section>
   );

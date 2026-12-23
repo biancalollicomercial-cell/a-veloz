@@ -3,11 +3,11 @@ import localFont from "next/font/local";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-const anybody = localFont({
-  src: "../fonts/anybody.woff2",
-  variable: "--font-anybody",
-  weight: "100 900",
-  declarations: [{ prop: "font-stretch", value: "50% 150%" }],
+const bodoni = localFont({
+  src: "../fonts/bodoni-moda-italic.woff2",
+  variable: "--font-bodoni",
+  weight: "400 900",
+  style: "italic",
   display: "swap",
 });
 const instrument = localFont({ src: "../fonts/instrument-sans.woff2", variable: "--font-instrument", weight: "400 700", display: "swap" });
@@ -41,9 +41,9 @@ const dados = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${anybody.variable} ${instrument.variable}`}>
+    <html lang="pt-BR" className={`${bodoni.variable} ${instrument.variable}`}>
       <body>
-        <noscript><style>{`[data-surge]{opacity:1!important;transform:none!important}.abre{font-stretch:var(--ate,150%)!important}`}</style></noscript>
+        <noscript><style>{`[data-surge]{opacity:1!important;transform:none!important}`}</style></noscript>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dados) }} />
         {children}
       </body>

@@ -14,8 +14,8 @@ export function Soleira() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.75", "end 0.85"] });
   const palavras = historia.split(" ");
   return (
-    <section ref={ref} aria-label="Onde começou" className="margem bg-magenta pb-[22svh] pt-[6svh]">
-      <p className="titulo max-w-[27ch] !text-wrap text-[clamp(2.7rem,7.4vw,8rem)]">
+    <section ref={ref} aria-label="Onde começou" className="margem bg-magenta pb-[14svh] pt-[6svh]">
+      <p className="titulo max-w-[25ch] !text-wrap text-[clamp(2.27rem,5.92vw,6.4rem)]">
         {palavras.map((w, i) => (
           <Palavra key={i} p={scrollYProgress} de={i / palavras.length} ate={(i + 2) / palavras.length}>{w}</Palavra>
         ))}
