@@ -25,4 +25,6 @@ npm run dev      # abre em http://localhost:3000
 npm run deploy   # publica no Cloudflare (precisa de CLOUDFLARE_API_TOKEN)
 ```
 
-Para publicar sozinho a cada mudança: no painel do Cloudflare, Workers, conecte este repositório com build `npm run build` e deploy `npx wrangler deploy`.
+**Netlify:** o `netlify.toml` já traz tudo configurado. Conecte o repositório, ou rode `npm run build` e arraste a pasta `out` para app.netlify.com/drop.
+
+**Cloudflare**, para publicar sozinho a cada mudança: no painel do Cloudflare, Workers, conecte este repositório com build `npm run build` e deploy `npx wrangler deploy`.

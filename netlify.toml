@@ -1,0 +1,8 @@
+[build]
+  command = "npm run build"
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # O site é estático: dispensa o adaptador de Next.js da Netlify.
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
