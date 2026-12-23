@@ -1,0 +1,54 @@
+{
+  "corpo-recorte": {
+    "width": 722,
+    "height": 1913,
+    "larguras": [
+      480,
+      722
+    ]
+  },
+  "mesa": {
+    "width": 645,
+    "height": 858,
+    "larguras": [
+      480,
+      645
+    ]
+  },
+  "palco": {
+    "width": 864,
+    "height": 1152,
+    "larguras": [
+      480,
+      800,
+      864
+    ]
+  },
+  "quadro": {
+    "width": 1086,
+    "height": 1448,
+    "larguras": [
+      480,
+      800,
+      1086
+    ]
+  },
+  "retrato": {
+    "width": 1086,
+    "height": 1448,
+    "larguras": [
+      480,
+      800,
+      1086
+    ]
+  },
+  "sorriso": {
+    "width": 864,
+    "height": 1152,
+    "larguras": [
+      480,
+      800,
+      864
+    ]
+  }
+}
